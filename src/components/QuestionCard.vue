@@ -220,6 +220,8 @@ const formatTag = (tag) => {
     'hackerrank': 'Hackerrank',
     'stratascratch': 'StrataScratch',
     'Miscellaneous': 'Misc',
+    'handwritten': 'Handwritten',
+    '180dc': '180dc',
     'BT1': 'BT1',
     'BT3': 'BT3',
     'BT4': 'BT4'
@@ -235,7 +237,7 @@ const btTag = computed(() => {
 const platformTag = computed(() => {
   const platforms = [
     'leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch', 'Miscellaneous',
-    'LeetCode', 'DataLemur', 'Hackerrank', 'StrataScratch'
+    'LeetCode', 'DataLemur', 'Hackerrank', 'StrataScratch', 'handwritten', '180dc'
   ]
   if (!props.question.tags) return null
   const p = props.question.tags.find(t => platforms.includes(t))

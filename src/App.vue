@@ -9,7 +9,7 @@
       <button class="close-btn" @click="isSidebarOpen = false">&times;</button>
     </div>
     <nav class="slide-menu-nav">
-      <a href="#" class="active">SQL</a>
+      <a href="#" class="active">Guesstimates</a>
     </nav>
     <div class="slide-menu-footer" style="display: flex; flex-direction: column; gap: 1rem;">
       <div style="display: flex; align-items: center; justify-content: space-between; color: var(--text-main); font-size: 0.9rem;">
@@ -71,9 +71,9 @@
           <div class="stats-main"><span class="color-pink">{{ todayStats.total }}</span> questions</div>
           <div class="stats-sub">TODAY</div>
           <div class="stats-breakdown">
-            <span>• {{ todayStats.btRevised }} bt revised</span>
-            <span>• {{ todayStats.qbRevised }} qbank revised</span>
-            <span>• {{ todayStats.qbNew }} qbank new</span>
+            <span>• {{ todayStats.dcRevised }} bt revised</span>
+            <span>• {{ todayStats.hwRevised }} qbank revised</span>
+            <span>• {{ todayStats.hwNew }} qbank new</span>
           </div>
           <div class="timer-manual-controls" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 8px;">
             <button @click="openTimerWindow" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; padding: 8px 12px; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; transition: background 0.2s;">
@@ -90,89 +90,20 @@
     </div>
 
     <main class="content" v-if="!loading">
-      <!-- BT Assignments Section -->
-      <section class="assignment-section bt-section" :class="{ 'collapsed': !isBtSectionOpen }">
-        <div class="section-sidebar">
-          <div class="sidebar-title toggle-title" @click="isBtSectionOpen = !isBtSectionOpen">
-            <svg v-if="!isBtSectionOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            BT Assignments
-          </div>
-          <div class="sidebar-tabs">
-            <div 
-              v-for="tab in btTabs" 
-              :key="tab"
-              class="sidebar-tab-row"
-              :class="{ active: activeBtTabs.includes(tab) }"
-            >
-              <div class="tab-info" @click.stop="openDatabase(tab)" title="Open Database View">
-                <span class="tab-name">{{ formatBucketName(tab) }}</span>
-                <span class="tab-progress" v-if="tab === 'BT Starred' && bucketStats[tab]">{{ bucketStats[tab].total }}</span>
-              </div>
-              
-            </div>
-          </div>
-        </div>
-        <div class="section-main">
-          <div class="main-header" style="justify-content: space-between;">
-            <div class="main-title">
-              Practice
-              <input type="number" v-model="btPracticeCount" min="1" max="50" class="practice-count-input"  /> 
-              Questions
-            </div>
-            <button class="refresh-btn" :class="{ 'glow': btNeedsRefresh }" @click="refreshQueue">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-              Refresh
-            </button>
-          </div>
-          <div class="main-header" style="margin-top: 0.5rem; justify-content: flex-start;">
-            <div style="display: flex; gap: 0.5rem; align-items: center; margin-right: 1rem;">
-              <div class="segmented-control">
-                <button class="seg-btn" :class="{ active: btDiffs.includes('Easy') }" @click="toggleDiff('bt', 'Easy')">Easy</button>
-                <button class="seg-btn" :class="{ active: btDiffs.includes('Medium') }" @click="toggleDiff('bt', 'Medium')">Med</button>
-                <button class="seg-btn" :class="{ active: btDiffs.includes('Hard') }" @click="toggleDiff('bt', 'Hard')">Hard</button>
-              </div>
-              <div class="segmented-control">
-                <button class="seg-btn" :class="{ active: activeBtTabs.includes('BT4') }" @click="toggleBtPlatform('BT4')">BT4</button>
-                <button class="seg-btn" :class="{ active: activeBtTabs.includes('BT3') }" @click="toggleBtPlatform('BT3')">BT3</button>
-                <button class="seg-btn" :class="{ active: activeBtTabs.includes('BT1') }" @click="toggleBtPlatform('BT1')">BT1</button>
-              </div>
-            </div>
-            <div style="display: flex; gap: 0.5rem; align-items: center; flex: 1; justify-content: flex-end;">
-              <button class="icon-btn" @click="undoReview('bt')" title="Undo Last Review" v-if="btHistory.length">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
-              </button>
-              <label class="hints-toggle"><input type="checkbox" v-model="showBtHints" /> Show Hints</label>
-            </div>
-          </div>
-          <div class="question-list">
-            <QuestionCard 
-              v-for="question in activeBtQueue" 
-              :key="question.id" 
-              :question="question" 
-              :show-global-hints="showBtHints"
-              queue-name="bt"
-              @skip="skipQuestion"
-            />
-            <div v-if="activeBtQueue.length === 0" class="empty-state">No questions found. Select a bucket and refresh.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Question Bank Section -->
+      <!-- Guesstimates Section -->
       <section class="assignment-section qb-section" :class="{ 'collapsed': !isQbSectionOpen }">
         <div class="section-sidebar">
           <div class="sidebar-title toggle-title" @click="isQbSectionOpen = !isQbSectionOpen">
             <svg v-if="!isQbSectionOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
             <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            Question Bank
+            Guesstimates
           </div>
           <div class="sidebar-tabs">
             <div 
-              v-for="tab in qbTabs" 
+              v-for="tab in gsTabs" 
               :key="tab"
               class="sidebar-tab-row"
-              :class="[{ active: activeQbTabs.includes(tab) }, 'tab-' + tab.toLowerCase()]"
+              :class="[{ active: activeGsTabs.includes(tab) }, 'tab-' + tab.toLowerCase()]"
             >
               <div class="tab-info" @click.stop="openDatabase(tab)" title="Open Database View">
                 <span class="tab-name">{{ formatBucketName(tab) }}</span>
@@ -191,18 +122,18 @@
             <div class="main-header" style="justify-content: space-between;">
               <div class="main-title">
                 Practice 
-                <input type="number" v-model="qbPracticeCount" min="1" max="50" class="practice-count-input"  /> 
+                <input type="number" v-model="gsPracticeCount" min="1" max="50" class="practice-count-input"  /> 
                 Questions
               </div>
-              <button class="refresh-btn" :class="{ 'glow': qbNeedsRefresh }" @click="refreshQueue">
+              <button class="refresh-btn" :class="{ 'glow': gsNeedsRefresh }" @click="refreshQueue">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
                 Refresh
               </button>
             </div>
             <div class="main-header" style="margin-top: 0.5rem; justify-content: flex-start;">
               <div class="segmented-control type-control" style="margin-right: 1rem;">
-                <button class="seg-btn" :class="{ active: qbTypes.includes('New') }" @click="toggleType('New')">New</button>
-                <button class="seg-btn" :class="{ active: qbTypes.includes('Revise') }" @click="toggleType('Revise')">Revise</button>
+                <button class="seg-btn" :class="{ active: gsFilters.includes('New') }" @click="toggleType('New')">New</button>
+                <button class="seg-btn" :class="{ active: gsFilters.includes('Revise') }" @click="toggleType('Revise')">Revise</button>
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
                 <div class="segmented-control">
@@ -211,29 +142,29 @@
                   <button class="seg-btn" :class="{ active: qbDiffs.includes('Hard') }" @click="toggleDiff('qb', 'Hard')">Hard</button>
                 </div>
                 <div class="segmented-control">
-                  <button class="seg-btn" :class="{ active: activeQbTabs.includes('leetcode-sql-50') }" @click="toggleQbPlatform('LC')">LC</button>
-                  <button class="seg-btn" :class="{ active: activeQbTabs.includes('data-lemur') }" @click="toggleQbPlatform('DL')">DL</button>
-                  <button class="seg-btn" :class="{ active: activeQbTabs.includes('hackerrank') }" @click="toggleQbPlatform('HR')">HR</button>
-                  <button class="seg-btn" :class="{ active: activeQbTabs.includes('stratascratch') }" @click="toggleQbPlatform('SS')">SS</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('handwritten') }" @click="toggleQbPlatform('LC')">LC</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('180dc') }" @click="toggleQbPlatform('DL')">DL</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('hackerrank') }" @click="toggleQbPlatform('HR')">HR</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('stratascratch') }" @click="toggleQbPlatform('SS')">SS</button>
                 </div>
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center; flex: 1; justify-content: flex-end;">
                 <button class="icon-btn" @click="undoReview('qb')" title="Undo Last Review" v-if="qbHistory.length">
                   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
                 </button>
-                <label class="hints-toggle"><input type="checkbox" v-model="showQbHints" /> Show Hints</label>
+                <label class="hints-toggle"><input type="checkbox" v-model="showGsHints" /> Show Hints</label>
               </div>
             </div>
             <div class="question-list" style="margin-top: 1rem;">
               <QuestionCard 
-                v-for="question in activeQbQueue" 
+                v-for="question in activeGsQueue" 
                 :key="question.id" 
                 :question="question" 
-                :show-global-hints="showQbHints"
+                :show-global-hints="showGsHints"
                 queue-name="qb"
                 @skip="skipQuestion"
               />
-              <div v-if="activeQbQueue.length === 0" class="empty-state">No questions found matching your criteria.</div>
+              <div v-if="activeGsQueue.length === 0" class="empty-state">No questions found matching your criteria.</div>
             </div>
           </div>
         </div>
@@ -259,7 +190,7 @@ import QuestionCard from './components/QuestionCard.vue'
 import HeatMap from './components/HeatMap.vue'
 import DatabaseView from './components/DatabaseView.vue'
 import { getSRSState, getTodayStats, allocateQueue, undoReviewState, migrateMarkAllBtAsDone } from './services/srs'
-import questionsData from '../public/data.json'
+import questionsData from './guesstimates_data.json'
 
 const fileInput = ref(null);
 
@@ -325,20 +256,20 @@ const getStored = (key, defaultVal) => {
   return defaultVal;
 };
 
-const todayStats = ref({ total: 0, qbNew: 0, qbRevised: 0, btRevised: 0 })
+const todayStats = ref({ total: 0, hwNew: 0, hwRevised: 0, dcRevised: 0 })
 const isSidebarOpen = ref(false)
 
-const showBtHints = ref(getStored('sql-srs-showBtHints', false))
-const showQbHints = ref(getStored('sql-srs-showQbHints', false))
+const showBtHints = ref(getStored('gs-srs-showBtHints', false))
+const showGsHints = ref(getStored('gs-srs-showGsHints', false))
 
-const isBtSectionOpen = ref(getStored('sql-srs-isBtSectionOpen', true))
-const isQbSectionOpen = ref(getStored('sql-srs-isQbSectionOpen', true))
+const isBtSectionOpen = ref(getStored('gs-srs-isBtSectionOpen', true))
+const isQbSectionOpen = ref(getStored('gs-srs-isQbSectionOpen', true))
 
 const btHistory = ref([])
 const qbHistory = ref([])
 
-const btDiffs = ref(getStored('sql-srs-btDiffs', ['Easy', 'Medium', 'Hard']))
-const qbDiffs = ref(getStored('sql-srs-qbDiffs', ['Easy', 'Medium', 'Hard']))
+const btDiffs = ref(getStored('gs-srs-btDiffs', ['Easy', 'Medium', 'Hard']))
+const qbDiffs = ref(getStored('gs-srs-qbDiffs', ['Easy', 'Medium', 'Hard']))
 
 const currentView = ref('home')
 const activeDatabaseBucket = ref(null)
@@ -358,20 +289,20 @@ const resetProgress = () => {
 }
 
 const btTabs = ['BT Starred', 'BT4', 'BT3', 'BT1']
-const qbTabs = ['Starred', 'leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch', 'Miscellaneous']
+const gsTabs = ['Starred', 'handwritten', '180dc']
 
 const savedBtTabs = localStorage.getItem('activeBtTabs')
 const activeBtTabs = ref(savedBtTabs ? JSON.parse(savedBtTabs) : ['BT4'])
 
-const savedQbTabs = localStorage.getItem('activeQbTabs')
-const activeQbTabs = ref(savedQbTabs ? JSON.parse(savedQbTabs) : ['leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch'])
+const savedQbTabs = localStorage.getItem('activeGsTabs')
+const activeGsTabs = ref(savedQbTabs ? JSON.parse(savedQbTabs) : ['handwritten', '180dc'])
 
 watch(activeBtTabs, (newVal) => {
   localStorage.setItem('activeBtTabs', JSON.stringify(newVal))
 })
 
-watch(activeQbTabs, (newVal) => {
-  localStorage.setItem('activeQbTabs', JSON.stringify(newVal))
+watch(activeGsTabs, (newVal) => {
+  localStorage.setItem('activeGsTabs', JSON.stringify(newVal))
 })
 
 
@@ -379,8 +310,8 @@ watch(activeQbTabs, (newVal) => {
 const bucketStats = ref({})
 
 const formatBucketName = (bucket) => {
-  if (bucket === 'leetcode-sql-50') return 'SQL 50'
-  if (bucket === 'data-lemur') return 'DataLemur'
+  if (bucket === 'handwritten') return 'SQL 50'
+  if (bucket === '180dc') return 'DataLemur'
   if (bucket === 'hackerrank') return 'HackerRank'
   if (bucket === 'stratascratch') return 'StrataScratch'
   if (bucket === 'BT Starred') return 'Starred'
@@ -390,7 +321,7 @@ const formatBucketName = (bucket) => {
 const updateBucketStats = () => {
   const stats = {}
   const state = getSRSState()
-  const allTabs = [...btTabs, ...qbTabs]
+  const allTabs = [...btTabs, ...gsTabs]
   
   for (const tab of allTabs) {
     let pool = activeQuestions.value
@@ -399,7 +330,7 @@ const updateBucketStats = () => {
     } else if (tab === 'BT Starred') {
       pool = pool.filter(q => state[q.id]?.starred && q.tags?.includes('BT Assignment'))
     } else if (tab === 'Miscellaneous') {
-      pool = pool.filter(q => q.tags && !q.tags.includes('leetcode-sql-50') && !q.tags.includes('data-lemur') && !q.tags.includes('hackerrank') && !q.tags.some(t => t.toLowerCase() === 'stratascratch') && q.tags.includes('Question Bank'))
+      pool = pool.filter(q => q.tags && !q.tags.includes('handwritten') && !q.tags.includes('180dc') && !q.tags.includes('hackerrank') && !q.tags.some(t => t.toLowerCase() === 'stratascratch') && q.tags.includes('Guesstimates'))
     } else {
       pool = pool.filter(q => q.tags && q.tags.some(t => t.toLowerCase() === tab.toLowerCase()))
     }
@@ -413,12 +344,12 @@ const updateBucketStats = () => {
   bucketStats.value = stats
 }
 
-const btPracticeCount = ref(getStored('sql-srs-btPracticeCount', 5))
-const qbPracticeCount = ref(getStored('sql-srs-qbPracticeCount', 5))
-const qbTypes = ref(getStored('sql-srs-qbTypes', ['New', 'Revise']))
+const btPracticeCount = ref(getStored('gs-srs-btPracticeCount', 5))
+const gsPracticeCount = ref(getStored('gs-srs-gsPracticeCount', 5))
+const gsFilters = ref(getStored('gs-srs-gsFilters', ['New', 'Revise']))
 
 const appliedBtFilters = ref({ count: 5, diffs: ['Easy', 'Medium', 'Hard'], tabs: ['BT4'] });
-const appliedQbFilters = ref({ count: 5, types: ['New', 'Revise'], diffs: ['Easy', 'Medium', 'Hard'], tabs: ['leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch'] });
+const appliedGsFilters = ref({ count: 5, types: ['New', 'Revise'], diffs: ['Easy', 'Medium', 'Hard'], tabs: ['handwritten', '180dc'] });
 
 const arraysEqual = (a, b) => {
   if (a.length !== b.length) return false;
@@ -434,38 +365,38 @@ const btNeedsRefresh = computed(() => {
          !arraysEqual(a.tabs, activeBtTabs.value);
 });
 
-const qbNeedsRefresh = computed(() => {
-  const a = appliedQbFilters.value;
-  return String(a.count) !== String(qbPracticeCount.value) ||
-         !arraysEqual(a.types, qbTypes.value) ||
+const gsNeedsRefresh = computed(() => {
+  const a = appliedGsFilters.value;
+  return String(a.count) !== String(gsPracticeCount.value) ||
+         !arraysEqual(a.types, gsFilters.value) ||
          !arraysEqual(a.diffs, qbDiffs.value) ||
-         !arraysEqual(a.tabs, activeQbTabs.value);
+         !arraysEqual(a.tabs, activeGsTabs.value);
 });
 
 
-const skipOffset = ref(parseInt(localStorage.getItem('sql-srs-skip-offset')) || 5);
+const skipOffset = ref(parseInt(localStorage.getItem('gs-srs-skip-offset')) || 5);
 
 watch(skipOffset, (newVal) => {
-  localStorage.setItem('sql-srs-skip-offset', newVal);
+  localStorage.setItem('gs-srs-skip-offset', newVal);
 });
 
 // --- Global Settings ---
-const autoBackupMode = ref(localStorage.getItem('sql-srs-auto-backup') === 'true')
-const hidePaidQuestions = ref(localStorage.getItem('sql-srs-hide-paid') !== 'false')
+const autoBackupMode = ref(localStorage.getItem('gs-srs-auto-backup') === 'true')
+const hidePaidQuestions = ref(localStorage.getItem('gs-srs-hide-paid') !== 'false')
 
 watch(hidePaidQuestions, (val) => {
-  localStorage.setItem('sql-srs-hide-paid', val)
+  localStorage.setItem('gs-srs-hide-paid', val)
   refreshQueue()
   updateBucketStats()
   todayStats.value = getTodayStats(activeQuestions.value)
 })
 
-const timerWarningMin = ref(parseInt(localStorage.getItem('sql-srs-timerWarningMin')) || 5);
-const timerDangerMin = ref(parseInt(localStorage.getItem('sql-srs-timerDangerMin')) || 10);
+const timerWarningMin = ref(parseInt(localStorage.getItem('gs-srs-timerWarningMin')) || 5);
+const timerDangerMin = ref(parseInt(localStorage.getItem('gs-srs-timerDangerMin')) || 10);
 
-watch(autoBackupMode, (v) => localStorage.setItem('sql-srs-autoBackupMode', JSON.stringify(v)));
-watch(timerWarningMin, (v) => localStorage.setItem('sql-srs-timerWarningMin', v));
-watch(timerDangerMin, (v) => localStorage.setItem('sql-srs-timerDangerMin', v));
+watch(autoBackupMode, (v) => localStorage.setItem('gs-srs-autoBackupMode', JSON.stringify(v)));
+watch(timerWarningMin, (v) => localStorage.setItem('gs-srs-timerWarningMin', v));
+watch(timerDangerMin, (v) => localStorage.setItem('gs-srs-timerDangerMin', v));
 let pipWindow = null;
 let timerSeconds = 0;
 let timerInterval = null;
@@ -580,13 +511,13 @@ onMounted(() => {
   if (autoBackupMode.value) {
     const d = new Date();
     const todayStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-    const lastBackup = localStorage.getItem('sql-srs-last-backup-date');
+    const lastBackup = localStorage.getItem('gs-srs-last-backup-date');
     
     if (lastBackup !== todayStr) {
       // Slight delay to ensure everything is loaded before downloading
       setTimeout(() => {
         saveProgress();
-        localStorage.setItem('sql-srs-last-backup-date', todayStr);
+        localStorage.setItem('gs-srs-last-backup-date', todayStr);
       }, 1000);
     }
   }
@@ -632,19 +563,19 @@ const handleLinkClick = async (e) => {
 
 const skipQuestion = (payload) => {
   const { queueName, question } = payload;
-  let queueRef = queueName === 'bt' ? activeBtQueue : activeQbQueue;
+  let queueRef = queueName === 'bt' ? activeBtQueue : activeGsQueue;
   const index = queueRef.value.findIndex(q => q.id === question.id);
   if (index > -1) {
     const [removed] = queueRef.value.splice(index, 1);
     const newIndex = Math.min(index + skipOffset.value, queueRef.value.length);
     queueRef.value.splice(newIndex, 0, removed);
-    localStorage.setItem('sql-srs-bt-queue', JSON.stringify(activeBtQueue.value));
-    localStorage.setItem('sql-srs-qb-queue', JSON.stringify(activeQbQueue.value));
+    localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+    localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
   }
 };
 
 const activeBtQueue = ref([])
-const activeQbQueue = ref([])
+const activeGsQueue = ref([])
 
 const applyDifficultyFilter = (pool, diffsArray) => {
   if (diffsArray.length === 3) return pool;
@@ -656,21 +587,21 @@ const applyDifficultyFilter = (pool, diffsArray) => {
 
 
 const platformMap = {
-  'LC': 'leetcode-sql-50',
-  'DL': 'data-lemur',
+  'LC': 'handwritten',
+  'DL': '180dc',
   'HR': 'hackerrank',
   'SS': 'stratascratch'
 };
 
 const toggleQbPlatform = (abbr) => {
   const tab = platformMap[abbr];
-  const index = activeQbTabs.value.indexOf(tab);
+  const index = activeGsTabs.value.indexOf(tab);
   if (index > -1) {
-    if (activeQbTabs.value.length > 1) activeQbTabs.value.splice(index, 1);
+    if (activeGsTabs.value.length > 1) activeGsTabs.value.splice(index, 1);
   } else {
-    activeQbTabs.value.push(tab);
+    activeGsTabs.value.push(tab);
   }
-  localStorage.setItem('sql-srs-qb-tabs', JSON.stringify(activeQbTabs.value));
+  localStorage.setItem('gs-srs-qb-tabs', JSON.stringify(activeGsTabs.value));
   
 }
 
@@ -681,7 +612,7 @@ const toggleBtPlatform = (tab) => {
   } else {
     activeBtTabs.value.push(tab);
   }
-  localStorage.setItem('sql-srs-bt-tabs', JSON.stringify(activeBtTabs.value));
+  localStorage.setItem('gs-srs-bt-tabs', JSON.stringify(activeBtTabs.value));
   
 }
 
@@ -707,13 +638,13 @@ const toggleDiff = (type, diffStr) => {
 }
 
 const toggleType = (type) => {
-  const index = qbTypes.value.indexOf(type);
+  const index = gsFilters.value.indexOf(type);
   if (index > -1) {
-    if (qbTypes.value.length > 1) {
-      qbTypes.value.splice(index, 1);
+    if (gsFilters.value.length > 1) {
+      gsFilters.value.splice(index, 1);
     }
   } else {
-    qbTypes.value.push(type);
+    gsFilters.value.push(type);
   }
   
 }
@@ -721,7 +652,7 @@ const toggleType = (type) => {
 const refreshQueue = () => {
   if (!activeQuestions.value.length) return;
   appliedBtFilters.value = { count: btPracticeCount.value, diffs: [...btDiffs.value], tabs: [...activeBtTabs.value] };
-  appliedQbFilters.value = { count: qbPracticeCount.value, types: [...qbTypes.value], diffs: [...qbDiffs.value], tabs: [...activeQbTabs.value] };
+  appliedGsFilters.value = { count: gsPracticeCount.value, types: [...gsFilters.value], diffs: [...qbDiffs.value], tabs: [...activeGsTabs.value] };
   
   const state = getSRSState()
 
@@ -738,19 +669,19 @@ const refreshQueue = () => {
 
   // 2. Refresh QB Queues
   const qbPool = activeQuestions.value.filter(q => 
-    (q.tags && q.tags.includes('Question Bank')) || 
+    (q.tags && q.tags.includes('Guesstimates')) || 
     (q.tags && q.tags.includes('BT Assignment'))
   );
   
   let newCount = 0;
   let reviseCount = 0;
-  if (qbTypes.value.includes('New') && qbTypes.value.includes('Revise')) {
-    newCount = Math.ceil(qbPracticeCount.value / 2);
-    reviseCount = Math.floor(qbPracticeCount.value / 2);
-  } else if (qbTypes.value.includes('New')) {
-    newCount = qbPracticeCount.value;
-  } else if (qbTypes.value.includes('Revise')) {
-    reviseCount = qbPracticeCount.value;
+  if (gsFilters.value.includes('New') && gsFilters.value.includes('Revise')) {
+    newCount = Math.ceil(gsPracticeCount.value / 2);
+    reviseCount = Math.floor(gsPracticeCount.value / 2);
+  } else if (gsFilters.value.includes('New')) {
+    newCount = gsPracticeCount.value;
+  } else if (gsFilters.value.includes('Revise')) {
+    reviseCount = gsPracticeCount.value;
   }
 
   let finalQueue = [];
@@ -763,9 +694,9 @@ const refreshQueue = () => {
     newPool = applyDifficultyFilter(newPool, qbDiffs.value);
     const newQueue = allocateQueue(
       newPool,
-      activeQbTabs.value,
+      activeGsTabs.value,
       newCount,
-      qbTabs,
+      gsTabs,
       ['Starred']
     );
     finalQueue.push(...newQueue);
@@ -778,15 +709,15 @@ const refreshQueue = () => {
     revisedPool = applyDifficultyFilter(revisedPool, qbDiffs.value);
     const reviseQueue = allocateQueue(
       revisedPool,
-      activeQbTabs.value,
+      activeGsTabs.value,
       reviseCount,
-      qbTabs,
+      gsTabs,
       ['Starred']
     );
     finalQueue.push(...reviseQueue);
   }
 
-  activeQbQueue.value = finalQueue;
+  activeGsQueue.value = finalQueue;
 
   // Clear history when refreshing queues
   btHistory.value = []
@@ -794,11 +725,11 @@ const refreshQueue = () => {
 
   const dRefresh = new Date();
   const refreshDateStr = dRefresh.getFullYear() + '-' + String(dRefresh.getMonth() + 1).padStart(2, '0') + '-' + String(dRefresh.getDate()).padStart(2, '0');
-  localStorage.setItem('sql-srs-queue-date', refreshDateStr);
-  localStorage.setItem('sql-srs-bt-queue', JSON.stringify(activeBtQueue.value));
-  localStorage.setItem('sql-srs-qb-queue', JSON.stringify(activeQbQueue.value));
-  localStorage.setItem('sql-srs-applied-bt', JSON.stringify(appliedBtFilters.value));
-  localStorage.setItem('sql-srs-applied-qb', JSON.stringify(appliedQbFilters.value));
+  localStorage.setItem('gs-srs-queue-date', refreshDateStr);
+  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
+  localStorage.setItem('gs-srs-applied-bt', JSON.stringify(appliedBtFilters.value));
+  localStorage.setItem('gs-srs-applied-qb', JSON.stringify(appliedGsFilters.value));
 }
 
 const undoReview = (queueType) => {
@@ -808,7 +739,7 @@ const undoReview = (queueType) => {
     activeBtQueue.value.unshift(item.questionObj);
   } else if (queueType === 'qb' && qbHistory.value.length) {
     item = qbHistory.value.pop();
-    activeQbQueue.value.unshift(item.questionObj);
+    activeGsQueue.value.unshift(item.questionObj);
   }
 
   if (item) {
@@ -816,8 +747,8 @@ const undoReview = (queueType) => {
     todayStats.value = getTodayStats(activeQuestions.value);
     updateBucketStats();
   }
-  localStorage.setItem('sql-srs-bt-queue', JSON.stringify(activeBtQueue.value));
-  localStorage.setItem('sql-srs-qb-queue', JSON.stringify(activeQbQueue.value));
+  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
 }
 
 const handleReview = (e) => {
@@ -837,10 +768,10 @@ const handleReview = (e) => {
   }
 
   // Find and remove from QB Queue
-  const qbIdx = activeQbQueue.value.findIndex(q => q.id === qid);
+  const qbIdx = activeGsQueue.value.findIndex(q => q.id === qid);
   if (qbIdx !== -1) {
-    qObj = qObj || activeQbQueue.value[qbIdx];
-    activeQbQueue.value.splice(qbIdx, 1);
+    qObj = qObj || activeGsQueue.value[qbIdx];
+    activeGsQueue.value.splice(qbIdx, 1);
   }
 
   // Push to the correct history stack based on where the user actually clicked
@@ -859,8 +790,8 @@ const handleReview = (e) => {
 
   todayStats.value = getTodayStats(activeQuestions.value)
   updateBucketStats()
-  localStorage.setItem('sql-srs-bt-queue', JSON.stringify(activeBtQueue.value));
-  localStorage.setItem('sql-srs-qb-queue', JSON.stringify(activeQbQueue.value));
+  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
 }
 
 onMounted(async () => {
@@ -870,12 +801,12 @@ onMounted(async () => {
     todayStats.value = getTodayStats(activeQuestions.value)
     updateBucketStats()
     
-    const savedDate = localStorage.getItem('sql-srs-queue-date');
+    const savedDate = localStorage.getItem('gs-srs-queue-date');
     const d = new Date();
     const todayStr = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 
     if (savedDate === todayStr) {
-      const btQ = getStored('sql-srs-bt-queue', null);
+      const btQ = getStored('gs-srs-bt-queue', null);
       if (btQ !== null) {
         activeBtQueue.value = btQ
           .map(q => {
@@ -885,9 +816,9 @@ onMounted(async () => {
           .filter(q => !hidePaidQuestions.value || !q.isPaid);
       }
       
-      const qbQ = getStored('sql-srs-qb-queue', null);
+      const qbQ = getStored('gs-srs-qb-queue', null);
       if (qbQ !== null) {
-        activeQbQueue.value = qbQ
+        activeGsQueue.value = qbQ
           .map(q => {
             const fresh = questions.value.find(fq => fq.id === q.id);
             return fresh ? { ...q, ...fresh } : q;
@@ -895,11 +826,11 @@ onMounted(async () => {
           .filter(q => !hidePaidQuestions.value || !q.isPaid);
       }
 
-      const aBt = getStored('sql-srs-applied-bt', null);
+      const aBt = getStored('gs-srs-applied-bt', null);
       if (aBt !== null) appliedBtFilters.value = aBt;
 
-      const aQb = getStored('sql-srs-applied-qb', null);
-      if (aQb !== null) appliedQbFilters.value = aQb;
+      const aQb = getStored('gs-srs-applied-qb', null);
+      if (aQb !== null) appliedGsFilters.value = aQb;
       
       if (!btQ || !qbQ) { 
         refreshQueue();
@@ -923,17 +854,17 @@ onUnmounted(() => {
   window.removeEventListener('srs-updated', updateBucketStats)
   document.removeEventListener('click', handleLinkClick)
 })
-watch(showBtHints, (v) => localStorage.setItem('sql-srs-showBtHints', JSON.stringify(v)));
-watch(showQbHints, (v) => localStorage.setItem('sql-srs-showQbHints', JSON.stringify(v)));
-watch(isBtSectionOpen, (v) => localStorage.setItem('sql-srs-isBtSectionOpen', JSON.stringify(v)));
-watch(isQbSectionOpen, (v) => localStorage.setItem('sql-srs-isQbSectionOpen', JSON.stringify(v)));
-watch(btDiffs, (v) => localStorage.setItem('sql-srs-btDiffs', JSON.stringify(v)), {deep: true});
-watch(qbDiffs, (v) => localStorage.setItem('sql-srs-qbDiffs', JSON.stringify(v)), {deep: true});
-watch(btPracticeCount, (v) => localStorage.setItem('sql-srs-btPracticeCount', JSON.stringify(v)));
-watch(qbPracticeCount, (v) => localStorage.setItem('sql-srs-qbPracticeCount', JSON.stringify(v)));
-watch(qbTypes, (v) => localStorage.setItem('sql-srs-qbTypes', JSON.stringify(v)), {deep: true});
+watch(showBtHints, (v) => localStorage.setItem('gs-srs-showBtHints', JSON.stringify(v)));
+watch(showGsHints, (v) => localStorage.setItem('gs-srs-showGsHints', JSON.stringify(v)));
+watch(isBtSectionOpen, (v) => localStorage.setItem('gs-srs-isBtSectionOpen', JSON.stringify(v)));
+watch(isQbSectionOpen, (v) => localStorage.setItem('gs-srs-isQbSectionOpen', JSON.stringify(v)));
+watch(btDiffs, (v) => localStorage.setItem('gs-srs-btDiffs', JSON.stringify(v)), {deep: true});
+watch(qbDiffs, (v) => localStorage.setItem('gs-srs-qbDiffs', JSON.stringify(v)), {deep: true});
+watch(btPracticeCount, (v) => localStorage.setItem('gs-srs-btPracticeCount', JSON.stringify(v)));
+watch(gsPracticeCount, (v) => localStorage.setItem('gs-srs-gsPracticeCount', JSON.stringify(v)));
+watch(gsFilters, (v) => localStorage.setItem('gs-srs-gsFilters', JSON.stringify(v)), {deep: true});
 
-watch(appliedBtFilters, (v) => localStorage.setItem('sql-srs-applied-bt', JSON.stringify(v)), {deep: true});
-watch(appliedQbFilters, (v) => localStorage.setItem('sql-srs-applied-qb', JSON.stringify(v)), {deep: true});
+watch(appliedBtFilters, (v) => localStorage.setItem('gs-srs-applied-bt', JSON.stringify(v)), {deep: true});
+watch(appliedGsFilters, (v) => localStorage.setItem('gs-srs-applied-qb', JSON.stringify(v)), {deep: true});
 
 </script>
