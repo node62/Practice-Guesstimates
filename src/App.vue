@@ -48,7 +48,7 @@
         <button class="hamburger-btn" @click="isSidebarOpen = true">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
-        <h1>Practice <span class="color-yellow">SQL</span></h1>
+        <h1>Practice <span style="color: var(--primary-color)">Guesstimates</span></h1>
         
         <div style="display: flex; gap: 0.5rem; margin-left: 2rem;">
           <button class="icon-text-btn" style="width: auto; padding: 0.2rem 0.6rem; border-color: var(--border-color); color: var(--text-muted);" @click="saveProgress">
@@ -91,6 +91,55 @@
 
     <main class="content" v-if="!loading">
       <!-- Guesstimates Section -->
+      
+      <!-- Starred Section -->
+      <section class="assignment-section bt-section" :class="{ 'collapsed': !isStarredSectionOpen }">
+        <div class="section-sidebar">
+          <div class="sidebar-title toggle-title" @click="isStarredSectionOpen = !isStarredSectionOpen">
+            <svg v-if="!isStarredSectionOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            Starred
+          </div>
+          <div class="sidebar-tabs">
+            <div class="sidebar-tab-row active tab-starred">
+              <div class="tab-info" @click.stop="openDatabase('Starred')" title="Open Database View">
+                <span class="tab-name">Starred Queue</span>
+                <span class="tab-progress" v-if="bucketStats['Starred']">
+                  {{ bucketStats['Starred'].total }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-main">
+          <div class="qb-subsection">
+            <div class="main-header" style="justify-content: space-between;">
+              <div class="main-title">
+                Practice 
+                <input type="number" v-model="starredPracticeCount" min="1" max="50" class="practice-count-input"  /> 
+                Starred
+              </div>
+              <button class="refresh-btn" :class="{ 'glow': starredNeedsRefresh }" @click="refreshQueue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                Refresh
+              </button>
+            </div>
+            
+            <div class="question-list" style="margin-top: 1rem;">
+              <QuestionCard 
+                v-for="question in activeStarredQueue" 
+                :key="question.id" 
+                :question="question" 
+                :show-global-hints="showGsHints"
+                queue-name="starred"
+                @skip="skipQuestion"
+              />
+              <div v-if="activeStarredQueue.length === 0" class="empty-state">No starred questions pending review.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="assignment-section qb-section" :class="{ 'collapsed': !isQbSectionOpen }">
         <div class="section-sidebar">
           <div class="sidebar-title toggle-title" @click="isQbSectionOpen = !isQbSectionOpen">
@@ -263,6 +312,17 @@ const showBtHints = ref(getStored('gs-srs-showBtHints', false))
 const showGsHints = ref(getStored('gs-srs-showGsHints', false))
 
 const isBtSectionOpen = ref(getStored('gs-srs-isBtSectionOpen', true))
+
+const isStarredSectionOpen = ref(getStored('gs-srs-isStarredSectionOpen', true))
+const starredPracticeCount = ref(getStored('gs-srs-starredPracticeCount', 5))
+const activeStarredQueue = ref([])
+const appliedStarredFilters = ref({ count: 5 });
+
+const starredNeedsRefresh = computed(() => {
+  const a = appliedStarredFilters.value;
+  return String(a.count) !== String(starredPracticeCount.value);
+});
+
 const isQbSectionOpen = ref(getStored('gs-srs-isQbSectionOpen', true))
 
 const btHistory = ref([])
@@ -569,7 +629,7 @@ const skipQuestion = (payload) => {
     const [removed] = queueRef.value.splice(index, 1);
     const newIndex = Math.min(index + skipOffset.value, queueRef.value.length);
     queueRef.value.splice(newIndex, 0, removed);
-    localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+    localStorage.setItem('gs-srs-starred-queue', JSON.stringify(activeStarredQueue.value));
     localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
   }
 };
@@ -656,16 +716,23 @@ const refreshQueue = () => {
   
   const state = getSRSState()
 
-  // 1. Refresh BT Queue
-  let btPool = activeQuestions.value.filter(q => q.tags && q.tags.includes('BT Assignment'));
-  btPool = applyDifficultyFilter(btPool, btDiffs.value);
-  activeBtQueue.value = allocateQueue(
-    btPool, 
-    activeBtTabs.value, 
-    btPracticeCount.value, 
-    btTabs, 
-    ['BT4']
-  );
+  const dRefresh = new Date();
+  const refreshDateStr = dRefresh.getFullYear() + '-' + String(dRefresh.getMonth() + 1).padStart(2, '0') + '-' + String(dRefresh.getDate()).padStart(2, '0');
+
+  // 1. Refresh Starred Queue
+  appliedStarredFilters.value = { count: starredPracticeCount.value };
+  
+  let starredPool = activeQuestions.value.filter(q => state[q.id]?.starred);
+  // Sort starred by review_date or something, or just use allocateQueue natively
+  // But wait, allocateQueue requires tabs. We can just take the first N.
+  
+  // Actually we can sort them by due date, or just take random. Let's just take first N that need review, or all.
+  let pendingStarred = starredPool.filter(q => !state[q.id] || !state[q.id].last_review_date || new Date(state[q.id].last_review_date).toISOString().split('T')[0] !== refreshDateStr);
+  if (pendingStarred.length < starredPracticeCount.value) {
+    activeStarredQueue.value = starredPool.slice(0, starredPracticeCount.value);
+  } else {
+    activeStarredQueue.value = pendingStarred.slice(0, starredPracticeCount.value);
+  }
 
   // 2. Refresh QB Queues
   const qbPool = activeQuestions.value.filter(q => 
@@ -723,10 +790,8 @@ const refreshQueue = () => {
   btHistory.value = []
   qbHistory.value = []
 
-  const dRefresh = new Date();
-  const refreshDateStr = dRefresh.getFullYear() + '-' + String(dRefresh.getMonth() + 1).padStart(2, '0') + '-' + String(dRefresh.getDate()).padStart(2, '0');
   localStorage.setItem('gs-srs-queue-date', refreshDateStr);
-  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-starred-queue', JSON.stringify(activeStarredQueue.value));
   localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
   localStorage.setItem('gs-srs-applied-bt', JSON.stringify(appliedBtFilters.value));
   localStorage.setItem('gs-srs-applied-qb', JSON.stringify(appliedGsFilters.value));
@@ -736,7 +801,7 @@ const undoReview = (queueType) => {
   let item = null;
   if (queueType === 'bt' && btHistory.value.length) {
     item = btHistory.value.pop();
-    activeBtQueue.value.unshift(item.questionObj);
+    activeStarredQueue.value.unshift(item.questionObj);
   } else if (queueType === 'qb' && qbHistory.value.length) {
     item = qbHistory.value.pop();
     activeGsQueue.value.unshift(item.questionObj);
@@ -747,7 +812,7 @@ const undoReview = (queueType) => {
     todayStats.value = getTodayStats(activeQuestions.value);
     updateBucketStats();
   }
-  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-starred-queue', JSON.stringify(activeStarredQueue.value));
   localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
 }
 
@@ -761,10 +826,10 @@ const handleReview = (e) => {
   let qObj = null;
 
   // Find and remove from BT Queue
-  const btIdx = activeBtQueue.value.findIndex(q => q.id === qid);
+  const btIdx = activeStarredQueue.value.findIndex(q => q.id === qid);
   if (btIdx !== -1) {
-    qObj = activeBtQueue.value[btIdx];
-    activeBtQueue.value.splice(btIdx, 1);
+    qObj = activeStarredQueue.value[btIdx];
+    activeStarredQueue.value.splice(btIdx, 1);
   }
 
   // Find and remove from QB Queue
@@ -790,7 +855,7 @@ const handleReview = (e) => {
 
   todayStats.value = getTodayStats(activeQuestions.value)
   updateBucketStats()
-  localStorage.setItem('gs-srs-bt-queue', JSON.stringify(activeBtQueue.value));
+  localStorage.setItem('gs-srs-starred-queue', JSON.stringify(activeStarredQueue.value));
   localStorage.setItem('gs-srs-qb-queue', JSON.stringify(activeGsQueue.value));
 }
 

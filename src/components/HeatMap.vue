@@ -163,16 +163,16 @@ const hideTooltip = () => {
 
 /* LeetCode brand yellow/orange heatmap colors */
 .heatmap-cell.level-0 { background-color: #1e222a; }
-.heatmap-cell.level-1 { background-color: #5e4512; }
-.heatmap-cell.level-2 { background-color: #966315; }
-.heatmap-cell.level-3 { background-color: #d68518; }
-.heatmap-cell.level-4 { background-color: #ffa116; }
+.heatmap-cell.level-1 { background-color: #0f3b5e; }
+.heatmap-cell.level-2 { background-color: #1a689f; }
+.heatmap-cell.level-3 { background-color: #2596be; }
+.heatmap-cell.level-4 { background-color: #4a9eff; }
 
 /* Improve text contrast on lighter backgrounds */
 .heatmap-cell.level-2 .cell-text,
 .heatmap-cell.level-3 .cell-text,
 .heatmap-cell.level-4 .cell-text {
-  color: #111;
+  color: #fff;
 }
 
 .heatmap-tooltip {

@@ -39,10 +39,7 @@
           New
         </span>
 
-        <!-- Difficulty tag -->
-        <span class="tag-difficulty" :class="question.difficulty?.toLowerCase() || 'unknown'">
-          {{ question.difficulty || 'Null' }}
-        </span>
+        
         
         <!-- Platform tag -->
         <span class="tag-platform" :class="platformTag?.toLowerCase() || 'unknown'" v-if="platformTag">
