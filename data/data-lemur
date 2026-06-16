@@ -1,0 +1,55 @@
+Problem Name,Company,Difficulty,URL
+Histogram of Tweets,Twitter,Easy,https://datalemur.com/questions/sql-histogram-tweets
+Data Science Skills,LinkedIn,Easy,https://datalemur.com/questions/matching-skills
+Page With No Likes,Facebook,Easy,https://datalemur.com/questions/sql-page-with-no-likes
+Unfinished Parts,Tesla,Easy,https://datalemur.com/questions/tesla-unfinished-parts
+Laptop vs. Mobile Viewership,NY Times,Easy,https://datalemur.com/questions/laptop-mobile-viewership
+Average Post Hiatus (Part 1),Facebook,Easy,https://datalemur.com/questions/sql-average-post-hiatus-1
+Teams Power Users,Microsoft,Easy,https://datalemur.com/questions/teams-power-users
+Duplicate Job Listings,LinkedIn,Easy,https://datalemur.com/questions/duplicate-job-listings
+Cities With Completed Trades,Robinhood,Easy,https://datalemur.com/questions/completed-trades
+Average Review Ratings,Amazon,Easy,https://datalemur.com/questions/sql-avg-review-ratings
+Well Paid Employees,FAANG,Easy,https://datalemur.com/questions/sql-well-paid-employees
+Final Account Balance,PayPal,Easy,https://datalemur.com/questions/final-account-balance
+App Click-through Rate (CTR),Facebook,Easy,https://datalemur.com/questions/click-through-rate
+Second Day Confirmation,TikTok,Easy,https://datalemur.com/questions/second-day-confirmation
+IBM db2 Product Analytics,IBM,Easy,https://datalemur.com/questions/sql-ibm-db2-product-analytics
+Cards Issued Difference,JPMorgan,Easy,https://datalemur.com/questions/cards-issued-difference
+Compressed Mean,Alibaba,Easy,https://datalemur.com/questions/alibaba-compressed-mean
+Pharmacy Analytics (Part 1),CVS Health,Easy,https://datalemur.com/questions/top-profitable-drugs
+Pharmacy Analytics (Part 2),CVS Health,Easy,https://datalemur.com/questions/non-profitable-drugs
+Pharmacy Analytics (Part 3),CVS Health,Easy,https://datalemur.com/questions/total-drugs-sales
+Patient Support Analysis (Part 1),UnitedHealth,Easy,https://datalemur.com/questions/frequent-callers
+User's Third Transaction,Uber,Medium,https://datalemur.com/questions/sql-third-transaction
+Second Highest Salary,FAANG,Medium,https://datalemur.com/questions/sql-second-highest-salary
+Sending vs. Opening Snaps,Snapchat,Medium,https://datalemur.com/questions/time-spent-snaps
+Tweets' Rolling Averages,Twitter,Medium,https://datalemur.com/questions/rolling-average-tweets
+Highest-Grossing Items,Amazon,Medium,https://datalemur.com/questions/sql-highest-grossing
+Top Three Salaries,FAANG,Medium,https://datalemur.com/questions/sql-top-three-salaries
+Signup Activation Rate,TikTok,Medium,https://datalemur.com/questions/signup-confirmation-rate
+Spotify Streaming History,Spotify,Medium,https://datalemur.com/questions/spotify-streaming-history
+Supercloud Customer,Microsoft,Medium,https://datalemur.com/questions/supercloud-customer
+Odd and Even Measurements,Google,Medium,https://datalemur.com/questions/odd-even-measurements
+Swapped Food Delivery,Zomato,Medium,https://datalemur.com/questions/sql-swapped-food-delivery
+FAANG Stock Min-Max (Part 1),Bloomberg,Medium,https://datalemur.com/questions/sql-bloomberg-stock-min-max-1
+Best-Selling Product,Amazon,Medium,https://datalemur.com/questions/best-selling-products
+User Shopping Sprees,Amazon,Medium,https://datalemur.com/questions/amazon-shopping-spree
+Histogram of Users and Purchases,Walmart,Medium,https://datalemur.com/questions/histogram-users-purchases
+Compressed Mode,Alibaba,Medium,https://datalemur.com/questions/alibaba-compressed-mode
+Card Launch Success,JPMorgan,Medium,https://datalemur.com/questions/card-launch-success
+International Call Percentage,Verizon,Medium,https://datalemur.com/questions/international-call-percentage
+Patient Support Analysis (Part 2),UnitedHealth,Medium,https://datalemur.com/questions/uncategorized-calls-percentage
+Active User Retention,Facebook,Hard,https://datalemur.com/questions/user-retention
+Y-on-Y Growth Rate,Wayfair,Hard,https://datalemur.com/questions/yoy-growth-rate
+Maximize Prime Item Inventory,Amazon,Hard,https://datalemur.com/questions/prime-warehouse-storage
+Median Google Search Frequency,Google,Hard,https://datalemur.com/questions/median-search-freq
+Advertiser Status,Facebook,Hard,https://datalemur.com/questions/updated-status
+Consecutive Filing Years,Intuit,Hard,https://datalemur.com/questions/consecutive-filing-years
+Marketing Touch Streak,Snowflake,Hard,https://datalemur.com/questions/marketing-touch-streak
+3-Topping Pizzas,McKinsey,Hard,https://datalemur.com/questions/pizzas-topping-cost
+Patient Support Analysis (Part 3),UnitedHealth,Hard,https://datalemur.com/questions/patient-call-history
+Patient Support Analysis (Part 4),UnitedHealth,Hard,https://datalemur.com/questions/long-calls-growth
+Repeated Payments,Stripe,Hard,https://datalemur.com/questions/repeated-payments
+Reactivated Users,Facebook,Hard,https://datalemur.com/questions/reactivated-users
+Senior Managers,Google,Hard,https://datalemur.com/questions/senior-managers-reportees
+Server Utilization Time,Amazon,Hard,https://datalemur.com/questions/total-utilization-time

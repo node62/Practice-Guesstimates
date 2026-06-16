@@ -1,0 +1,37 @@
+id,name,platform,difficulty,link
+1,Rising Temperature,LeetCode,Easy,https://leetcode.com/problems/rising-temperature/
+2,Cards Issued Difference,DataLemur,Easy,https://datalemur.com/questions/cards-issued-difference
+3,Average Post Hiatus,DataLemur,Easy,https://datalemur.com/questions/sql-average-post-hiatus-1
+4,Teams Power Users,DataLemur,Easy,https://datalemur.com/questions/teams-power-users
+5,App Click-through Rate,DataLemur,Easy,https://datalemur.com/questions/click-through-rate
+6,Second Day Confirmation,DataLemur,Easy,https://datalemur.com/questions/second-day-confirmation
+7,Users By Average Session Time,StrataScratch,Medium,https://platform.stratascratch.com/coding/10352-users-by-avg-session-time
+8,Highest Cost Orders,StrataScratch,Medium,https://platform.stratascratch.com/coding/9915-highest-cost-orders
+9,Tree Node,LeetCode,Medium,https://leetcode.com/problems/tree-node/
+10,Product Price at a Given Date,LeetCode,Medium,https://leetcode.com/problems/product-price-at-a-given-date/
+11,Restaurant Growth,LeetCode,Medium,https://leetcode.com/problems/restaurant-growth/
+12,Highest Energy Consumption,StrataScratch,Medium,https://platform.stratascratch.com/coding/10064-highest-energy-consumption
+13,Immediate Food Delivery II,LeetCode,Medium,https://leetcode.com/problems/immediate-food-delivery-ii/
+14,Game Play Analysis IV,LeetCode,Medium,https://leetcode.com/problems/game-play-analysis-iv/
+15,Product Sales Analysis III,LeetCode,Medium,https://leetcode.com/problems/product-sales-analysis-iii/
+16,Customers Who Bought All Products,LeetCode,Medium,https://leetcode.com/problems/customers-who-bought-all-products/
+17,Consecutive Numbers,LeetCode,Medium,https://leetcode.com/problems/consecutive-numbers/
+18,Last Person to Fit in the Bus,LeetCode,Medium,https://leetcode.com/problems/last-person-to-fit-in-the-bus/
+19,Premium vs Freemium,StrataScratch,Medium,https://platform.stratascratch.com/coding/10300-premium-vs-freemium
+20,Acceptance Rate By Date,StrataScratch,Medium,https://platform.stratascratch.com/coding/10285-acceptance-rate-by-date
+21,Friend Requests II: Who Has the Most Friends,LeetCode,Medium,https://leetcode.com/problems/friend-requests-ii-who-has-the-most-friends/
+22,Tweets' Rolling Averages,DataLemur,Medium,https://datalemur.com/questions/rolling-average-tweets
+23,Supercloud Customer,DataLemur,Medium,https://datalemur.com/questions/supercloud-customer
+24,Odd and Even Measurements,DataLemur,Medium,https://datalemur.com/questions/odd-even-measurements
+25,Highest-Grossing Items,DataLemur,Medium,https://datalemur.com/questions/sql-highest-grossing
+26,Second Highest Salary,DataLemur,Medium,https://datalemur.com/questions/sql-second-highest-salary
+27,User Shopping Sprees,DataLemur,Medium,https://datalemur.com/questions/amazon-shopping-spree
+28,Histogram of Users and Purchases,DataLemur,Medium,https://datalemur.com/questions/histogram-users-purchases
+29,Finding User Purchases,StrataScratch,Medium,https://platform.stratascratch.com/coding/10322-finding-user-purchases
+30,City With The Highest and Lowest Income Variance,StrataScratch,Medium,https://platform.stratascratch.com/coding/2015-city-with-the-highest-and-lowest-income-variance
+31,Ranking Most Active Guests,StrataScratch,Medium,https://platform.stratascratch.com/coding/10159-ranking-most-active-guests
+32,Hour With The Highest Order Volume,StrataScratch,Medium,https://platform.stratascratch.com/coding/2014-hour-with-the-highest-order-volume
+33,Common Friends Friend,StrataScratch,Hard,https://platform.stratascratch.com/coding/9821-common-friends-friend
+34,Year Over Year Growth Rates,DataLemur,Hard,https://datalemur.com/questions/yoy-growth-rate
+35,Repeated Payments,DataLemur,Hard,https://datalemur.com/questions/repeated-payments
+36,Active User Retention,DataLemur,Hard,https://datalemur.com/questions/user-retention
