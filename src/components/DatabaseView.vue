@@ -59,6 +59,10 @@
               Last Rating
               <span class="sort-icon" v-if="sortKey === 'rating'">{{ sortDir === 'asc' ? '↑' : '↓' }}</span>
             </th>
+            <th @click="setSort('last_review')" class="sortable text-center">
+              Last Reviewed
+              <span class="sort-icon" v-if="sortKey === 'last_review'">{{ sortDir === 'asc' ? '↑' : '↓' }}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -73,12 +77,14 @@
               <td>
                 <div class="q-name-cell">
                   <div class="q-name-top">
-                    <div class="radial-container" :class="{ 'is-open': localRadials[q.id] }">
+                    <div class="radial-container" :class="{ 'is-open': localRadials[q.id] && reviewMode === 'radial' }">
                       <input type="checkbox" class="expand-checkbox" :checked="localRadials[q.id]" @change="toggleRadial(q.id)" title="Rate Question" />
-                      <button class="radial-btn radial-1" @click="rateQuestion(q.id, 'Looked Up')" title="Looked Up">1</button>
-                      <button class="radial-btn radial-2" @click="rateQuestion(q.id, 'Hinted')" title="Hinted">2</button>
-                      <button class="radial-btn radial-3" @click="rateQuestion(q.id, 'Solved')" title="Solved">3</button>
-                      <button class="radial-btn radial-4" @click="rateQuestion(q.id, 'Trivial')" title="Trivial">4</button>
+                      <template v-if="reviewMode === 'radial'">
+                        <button class="radial-btn radial-1" @click="rateQuestion(q.id, 'Looked Up')" title="Looked Up">1</button>
+                        <button class="radial-btn radial-2" @click="rateQuestion(q.id, 'Hinted')" title="Hinted">2</button>
+                        <button class="radial-btn radial-3" @click="rateQuestion(q.id, 'Solved')" title="Solved">3</button>
+                        <button class="radial-btn radial-4" @click="rateQuestion(q.id, 'Trivial')" title="Trivial">4</button>
+                      </template>
                     </div>
                     <a v-if="q.link" :href="q.link" target="_blank" class="question-link" :style="{ color: q.isPaid ? 'cyan' : '' }">
                       {{ q.name }}
@@ -103,7 +109,7 @@
                 </span>
               </td>
               <td class="text-center">
-                <span class="review-badge" v-if="q.reviews > 0">{{ q.reviews }}</span>
+                <span class="review-badge" :class="'level-' + Math.min(q.reviews, 5)" v-if="q.reviews > 0">{{ q.reviews }}</span>
                 <span class="review-badge" v-else-if="q.isBt">1</span>
                 <span class="review-badge new" v-else>New</span>
               </td>
@@ -113,17 +119,28 @@
                 </span>
                 <span class="text-muted" v-else>-</span>
               </td>
+              <td class="text-center">
+                <span class="text-muted" v-if="q.last_review" style="font-size: 0.8rem">{{ formatDateTime(q.last_review) }}</span>
+                <span class="text-muted" v-else>-</span>
+              </td>
             </tr>
             
             <!-- Expanded Row -->
-            <tr class="db-expanded-row" v-if="localHints[q.id] || showGlobalHints || localAnswers[q.id] || showGlobalAnswers">
-              <td colspan="7" class="p-0 border-0">
+            <tr class="db-expanded-row" v-if="localHints[q.id] || showGlobalHints || localAnswers[q.id] || showGlobalAnswers || (localRadials[q.id] && reviewMode === 'inline')">
+              <td colspan="8" class="p-0 border-0">
                 <div class="row-expanded">
-                  <div class="expanded-content" v-if="(localHints[q.id] || showGlobalHints) && q.hint">
+                  <!-- Inline Review Options -->
+                  <div class="inline-review-options" v-if="localRadials[q.id] && reviewMode === 'inline'">
+                    <button class="inline-btn btn-looked-up" @click="rateQuestion(q.id, 'Looked Up')">1: Looked Up</button>
+                    <button class="inline-btn btn-hinted" @click="rateQuestion(q.id, 'Hinted')">2: Hinted</button>
+                    <button class="inline-btn btn-solved" @click="rateQuestion(q.id, 'Solved')">3: Solved</button>
+                    <button class="inline-btn btn-trivial" @click="rateQuestion(q.id, 'Trivial')">4: Trivial</button>
+                  </div>
+                  <div class="expanded-content" v-if="(localHints[q.id] || showGlobalHints || (localRadials[q.id] && reviewMode === 'inline')) && q.hint">
                     <p class="hint-text"><strong>Author Hint:</strong> {{ q.hint }}</p>
                   </div>
                   <div class="expanded-content user-input-container">
-                    <div class="user-input-col hint-col" v-show="localHints[q.id] || showGlobalHints">
+                    <div class="user-input-col hint-col" v-show="localHints[q.id] || showGlobalHints || (localRadials[q.id] && reviewMode === 'inline')">
                       <textarea 
                         class="user-hint-input" 
                         v-model="userHints[q.id]" 
@@ -131,13 +148,13 @@
                         placeholder="Write your techniques and hints here..."
                       ></textarea>
                     </div>
-                    <div class="user-input-col answer-col" v-show="localAnswers[q.id] || showGlobalAnswers">
-                      <textarea 
-                        class="user-answer-input" 
+                    <div class="user-input-col answer-col" v-show="localAnswers[q.id] || showGlobalAnswers || (localRadials[q.id] && reviewMode === 'inline')">
+                      <MarkdownInput 
+                        textareaClass="user-answer-input" 
                         v-model="userAnswers[q.id]" 
                         @blur="saveUserAnswer(q.id)" 
                         placeholder="Answer and other notes..."
-                      ></textarea>
+                      />
                     </div>
                   </div>
                 </div>
@@ -152,7 +169,8 @@
 
 <script setup>
 import { ref, computed, onMounted, reactive, onUnmounted } from 'vue'
-import { getSRSState, submitReview, updateUserHint, updateUserAnswer, submitBulkReview, resetBulkProgress } from '../services/srs'
+import { getSRSState, submitReview, updateUserHint, updateUserAnswer, submitBulkReview, resetBulkProgress, getReviewMode } from '../services/srs'
+import MarkdownInput from './MarkdownInput.vue'
 
 const props = defineProps({
   bucket: {
@@ -168,14 +186,16 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const state = ref(getSRSState())
-const updateLocalRecord = () => {
+const updateLocalData = () => {
   state.value = getSRSState()
 }
 
 const showGlobalHints = ref(false)
 const showGlobalAnswers = ref(false)
 
+const selectedIds = ref([])
 const localRadials = reactive({})
+const reviewMode = ref(getReviewMode())
 const localHints = reactive({})
 const localAnswers = reactive({})
 const userHints = reactive({})
@@ -198,16 +218,28 @@ const toggleRadial = (id) => {
   const current = localRadials[id]
   Object.keys(localRadials).forEach(k => localRadials[k] = false)
   localRadials[id] = !current
+  
+  if (reviewMode.value === 'inline') {
+    localHints[id] = localRadials[id]
+    localAnswers[id] = localRadials[id]
+  }
 }
 
 const handleClickOutside = (e) => {
+  if (reviewMode.value === 'inline') return;
   if (!e.target.closest('.radial-container')) {
     Object.keys(localRadials).forEach(k => localRadials[k] = false)
   }
 }
 
+const updateReviewMode = () => {
+  reviewMode.value = getReviewMode()
+}
+
 onMounted(() => {
-  window.addEventListener('srs-updated', updateLocalRecord)
+  updateLocalData()
+  window.addEventListener('srs-updated', updateLocalData)
+  window.addEventListener('settings-updated', updateReviewMode)
   document.addEventListener('click', handleClickOutside)
   
   props.questions.forEach(q => {
@@ -222,12 +254,11 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('srs-updated', updateLocalRecord)
+  window.removeEventListener('srs-updated', updateLocalData)
+  window.removeEventListener('settings-updated', updateReviewMode)
   document.removeEventListener('click', handleClickOutside)
 })
 
-
-const selectedIds = ref([])
 
 const isAllSelected = computed(() => {
   return sortedQuestions.value.length > 0 && selectedIds.value.length === sortedQuestions.value.length
@@ -257,12 +288,16 @@ const sortKey = ref('sno')
 
 const sortDir = ref('asc')
 
+const formatDateTime = (timestamp) => {
+  if (!timestamp) return '-'
+  const d = new Date(timestamp)
+  return d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
 const formatPlatform = (tag) => {
   const map = {
-    'leetcode-sql-50': 'LeetCode',
-    'data-lemur': 'DataLemur',
-    'hackerrank': 'Hackerrank',
-    'stratascratch': 'StrataScratch',
+    'handwritten': 'Handwritten',
+    '180dc': '180DC',
     'Miscellaneous': 'Misc'
   }
   return map[tag] || tag
@@ -270,7 +305,7 @@ const formatPlatform = (tag) => {
 
 const getPlatformTag = (tags) => {
   if (!tags) return null
-  const platforms = ['leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch', 'Miscellaneous']
+  const platforms = ['handwritten', '180dc', 'Miscellaneous']
   return tags.find(t => platforms.some(p => p.toLowerCase() === t.toLowerCase())) || null
 }
 
@@ -292,7 +327,7 @@ const enhancedQuestions = computed(() => {
     } else if (props.bucket === 'BT Starred') {
       belongs = state.value[q.id]?.starred && q.tags?.includes('BT Assignment');
     } else if (props.bucket === 'Miscellaneous') {
-      belongs = q.tags && !q.tags.includes('leetcode-sql-50') && !q.tags.includes('data-lemur') && !q.tags.includes('hackerrank') && !q.tags.some(t => t.toLowerCase() === 'stratascratch') && q.tags.includes('Question Bank');
+      belongs = q.tags && !q.tags.includes('handwritten') && !q.tags.includes('180dc') && q.tags.includes('Guesstimates');
     } else {
       belongs = q.tags && q.tags.some(t => t.toLowerCase() === props.bucket.toLowerCase());
     }
@@ -318,6 +353,7 @@ const enhancedQuestions = computed(() => {
       starred: record.starred || false,
       reviews: record.review_count || 0,
       rating: record.last_rating || null,
+      last_review: record.last_review_date || null,
     }
   })
 })
@@ -348,6 +384,9 @@ const sortedQuestions = computed(() => {
       case 'rating':
         const rateMap = { 'Looked Up': 1, 'Hinted': 2, 'Solved': 3, 'Trivial': 4, null: 0 }
         valA = rateMap[a.rating]; valB = rateMap[b.rating];
+        break;
+      case 'last_review':
+        valA = a.last_review || 0; valB = b.last_review || 0;
         break;
       default:
         valA = a.name; valB = b.name;
@@ -392,6 +431,7 @@ const setSort = (key) => {
   display: flex;
   align-items: center;
   gap: 1.5rem;
+  flex-wrap: wrap;
   margin-bottom: 2rem;
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 1rem;
@@ -578,9 +618,10 @@ const setSort = (key) => {
 
 /* Reused badges */
 .review-badge {
-  font-size: 0.85rem;
+  font-size: 1.15rem;
   color: #ff5555;
-  font-family: 'Courier New', Courier, monospace;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-style: italic;
   font-weight: bold;
   padding: 0 0.2rem;
   min-width: 20px;
@@ -588,6 +629,12 @@ const setSort = (key) => {
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
+
+.review-badge.level-1 { color: #ff5555; text-shadow: 0 0 5px rgba(255, 85, 85, 0.3); }
+.review-badge.level-2 { color: #ff9f43; text-shadow: 0 0 5px rgba(255, 159, 67, 0.3); }
+.review-badge.level-3 { color: #f1c40f; text-shadow: 0 0 5px rgba(241, 196, 15, 0.3); }
+.review-badge.level-4 { color: #1abc9c; text-shadow: 0 0 5px rgba(26, 188, 156, 0.3); }
+.review-badge.level-5 { color: #9b59b6; text-shadow: 0 0 5px rgba(155, 89, 182, 0.3); }
 
 .review-badge.new {
   color: var(--easy);

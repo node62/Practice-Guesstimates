@@ -40,11 +40,11 @@ import { getHeatmapData } from '../services/srs'
 const heatmapData = ref([])
 
 const tooltip = ref({ visible: false, x: 0, y: 0, dateStr: '', count: 0 })
-const isBigView = ref(localStorage.getItem('sql-srs-heatmap-big') !== 'false')
+const isBigView = ref(localStorage.getItem('gs-srs-heatmap-big') !== 'false')
 
 const toggleView = () => {
   isBigView.value = !isBigView.value
-  localStorage.setItem('sql-srs-heatmap-big', isBigView.value.toString())
+  localStorage.setItem('gs-srs-heatmap-big', isBigView.value.toString())
 }
 
 const updateHeatmap = () => {
@@ -152,8 +152,9 @@ const hideTooltip = () => {
 }
 
 .cell-text {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
   opacity: 0.95;
   user-select: none;
@@ -161,18 +162,19 @@ const hideTooltip = () => {
 
 .heatmap-cell.level-0 .cell-text { display: none; }
 
-/* LeetCode brand yellow/orange heatmap colors */
+/* Guesstimates brand blue heatmap colors */
 .heatmap-cell.level-0 { background-color: #1e222a; }
-.heatmap-cell.level-1 { background-color: #0f3b5e; }
-.heatmap-cell.level-2 { background-color: #1a689f; }
-.heatmap-cell.level-3 { background-color: #2596be; }
-.heatmap-cell.level-4 { background-color: #4a9eff; }
+.heatmap-cell.level-1 { background-color: #1e3a8a; }
+.heatmap-cell.level-2 { background-color: #2563eb; }
+.heatmap-cell.level-3 { background-color: #3b82f6; }
+.heatmap-cell.level-4 { background-color: #60a5fa; }
 
 /* Improve text contrast on lighter backgrounds */
+.heatmap-cell.level-1 .cell-text,
 .heatmap-cell.level-2 .cell-text,
 .heatmap-cell.level-3 .cell-text,
 .heatmap-cell.level-4 .cell-text {
-  color: #fff;
+  color: #000;
 }
 
 .heatmap-tooltip {

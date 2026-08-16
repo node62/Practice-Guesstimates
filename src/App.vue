@@ -38,24 +38,31 @@
           <span class="toggle-slider"></span>
         </label>
       </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; color: var(--text-main); font-size: 0.9rem;">
+        Review Mode
+        <select v-model="reviewMode" @change="onReviewModeChange" class="practice-count-input" style="width: 80px; padding: 2px;">
+          <option value="radial">Radial</option>
+          <option value="inline">Inline</option>
+        </select>
+      </div>
       <button class="reset-btn" @click="resetProgress">Reset All Progress</button>
     </div>
   </aside>
 
   <div class="app-container">
-    <header class="site-header" style="display: flex; justify-content: space-between; align-items: center;">
+    <header class="site-header">
       <div style="display: flex; align-items: center; gap: 1rem;">
         <button class="hamburger-btn" @click="isSidebarOpen = true">
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
-        <h1>Practice <span style="color: var(--primary-color)">Guesstimates</span></h1>
+        <h1>Practice <span style="color: #58a6ff">Guesstimates</span></h1>
         
-        <div style="display: flex; gap: 0.5rem; margin-left: 2rem;">
-          <button class="icon-text-btn" style="width: auto; padding: 0.2rem 0.6rem; border-color: var(--border-color); color: var(--text-muted);" @click="saveProgress">
+        <div class="header-actions" style="display: flex; gap: 0.5rem; margin-left: auto;">
+          <button class="icon-text-btn"  @click="saveProgress">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.3rem;"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
             Save Progress
           </button>
-          <button class="icon-text-btn" style="width: auto; padding: 0.2rem 0.6rem; border-color: var(--border-color); color: var(--text-muted);" @click="triggerLoad">
+          <button class="icon-text-btn"  @click="triggerLoad">
             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 0.3rem;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
             Load
           </button>
@@ -65,18 +72,18 @@
     </header>
 
     <div class="dashboard-view" v-show="currentView === 'home'">
-      <div class="top-dashboard" style="margin-bottom: 2rem;">
+      <div class="top-dashboard">
       <div class="dashboard-left">
         <div class="stats-card">
           <div class="stats-main"><span class="color-pink">{{ todayStats.total }}</span> questions</div>
           <div class="stats-sub">TODAY</div>
           <div class="stats-breakdown">
-            <span>• {{ todayStats.dcRevised }} bt revised</span>
-            <span>• {{ todayStats.hwRevised }} qbank revised</span>
-            <span>• {{ todayStats.hwNew }} qbank new</span>
+            <span>• {{ todayStats.hwNew }} handwritten new</span>
+            <span>• {{ todayStats.dcNew }} 180dc new</span>
+            <span>• {{ todayStats.revised }} revised</span>
           </div>
           <div class="timer-manual-controls" style="margin-top: 1rem; display: flex; flex-direction: column; gap: 8px;">
-            <button @click="openTimerWindow" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 6px; color: #fff; padding: 8px 12px; cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; transition: background 0.2s;">
+            <button @click="openTimerWindow" class="refresh-btn" style="width: 100%; justify-content: space-between; font-family: 'JetBrains Mono', monospace;">
               <span>Start timer</span>
               <span>▶</span>
             </button>
@@ -92,54 +99,6 @@
     <main class="content" v-if="!loading">
       <!-- Guesstimates Section -->
       
-      <!-- Starred Section -->
-      <section class="assignment-section bt-section" :class="{ 'collapsed': !isStarredSectionOpen }">
-        <div class="section-sidebar">
-          <div class="sidebar-title toggle-title" @click="isStarredSectionOpen = !isStarredSectionOpen">
-            <svg v-if="!isStarredSectionOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
-            <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            Starred
-          </div>
-          <div class="sidebar-tabs">
-            <div class="sidebar-tab-row active tab-starred">
-              <div class="tab-info" @click.stop="openDatabase('Starred')" title="Open Database View">
-                <span class="tab-name">Starred Queue</span>
-                <span class="tab-progress" v-if="bucketStats['Starred']">
-                  {{ bucketStats['Starred'].total }}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="section-main">
-          <div class="qb-subsection">
-            <div class="main-header" style="justify-content: space-between;">
-              <div class="main-title">
-                Practice 
-                <input type="number" v-model="starredPracticeCount" min="1" max="50" class="practice-count-input"  /> 
-                Starred
-              </div>
-              <button class="refresh-btn" :class="{ 'glow': starredNeedsRefresh }" @click="refreshQueue">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
-                Refresh
-              </button>
-            </div>
-            
-            <div class="question-list" style="margin-top: 1rem;">
-              <QuestionCard 
-                v-for="question in activeStarredQueue" 
-                :key="question.id" 
-                :question="question" 
-                :show-global-hints="showGsHints"
-                queue-name="starred"
-                @skip="skipQuestion"
-              />
-              <div v-if="activeStarredQueue.length === 0" class="empty-state">No starred questions pending review.</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="assignment-section qb-section" :class="{ 'collapsed': !isQbSectionOpen }">
         <div class="section-sidebar">
           <div class="sidebar-title toggle-title" @click="isQbSectionOpen = !isQbSectionOpen">
@@ -168,7 +127,7 @@
         <div class="section-main">
           <!-- Unified Practice Section -->
           <div class="qb-subsection">
-            <div class="main-header" style="justify-content: space-between;">
+            <div class="main-header">
               <div class="main-title">
                 Practice 
                 <input type="number" v-model="gsPracticeCount" min="1" max="50" class="practice-count-input"  /> 
@@ -179,22 +138,16 @@
                 Refresh
               </button>
             </div>
-            <div class="main-header" style="margin-top: 0.5rem; justify-content: flex-start;">
+            <div class="main-header" style="justify-content: flex-start; flex-wrap: wrap; gap: 1rem;">
               <div class="segmented-control type-control" style="margin-right: 1rem;">
                 <button class="seg-btn" :class="{ active: gsFilters.includes('New') }" @click="toggleType('New')">New</button>
                 <button class="seg-btn" :class="{ active: gsFilters.includes('Revise') }" @click="toggleType('Revise')">Revise</button>
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center;">
+
                 <div class="segmented-control">
-                  <button class="seg-btn" :class="{ active: qbDiffs.includes('Easy') }" @click="toggleDiff('qb', 'Easy')">Easy</button>
-                  <button class="seg-btn" :class="{ active: qbDiffs.includes('Medium') }" @click="toggleDiff('qb', 'Medium')">Med</button>
-                  <button class="seg-btn" :class="{ active: qbDiffs.includes('Hard') }" @click="toggleDiff('qb', 'Hard')">Hard</button>
-                </div>
-                <div class="segmented-control">
-                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('handwritten') }" @click="toggleQbPlatform('LC')">LC</button>
-                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('180dc') }" @click="toggleQbPlatform('DL')">DL</button>
-                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('hackerrank') }" @click="toggleQbPlatform('HR')">HR</button>
-                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('stratascratch') }" @click="toggleQbPlatform('SS')">SS</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('handwritten') }" @click="toggleQbPlatform('HW')">HW</button>
+                  <button class="seg-btn" :class="{ active: activeGsTabs.includes('180dc') }" @click="toggleQbPlatform('180DC')">180DC</button>
                 </div>
               </div>
               <div style="display: flex; gap: 0.5rem; align-items: center; flex: 1; justify-content: flex-end;">
@@ -204,7 +157,7 @@
                 <label class="hints-toggle"><input type="checkbox" v-model="showGsHints" /> Show Hints</label>
               </div>
             </div>
-            <div class="question-list" style="margin-top: 1rem;">
+            <div class="question-list">
               <QuestionCard 
                 v-for="question in activeGsQueue" 
                 :key="question.id" 
@@ -218,6 +171,62 @@
           </div>
         </div>
       </section>
+      <!-- Starred Section -->
+      <section class="assignment-section bt-section" :class="{ 'collapsed': !isStarredSectionOpen }">
+        <div class="section-sidebar">
+          <div class="sidebar-title toggle-title" @click="isStarredSectionOpen = !isStarredSectionOpen">
+            <svg v-if="!isStarredSectionOpen" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            <svg v-else xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            Starred
+          </div>
+          <div class="sidebar-tabs">
+            <div class="sidebar-tab-row active tab-starred">
+              <div class="tab-info" @click.stop="openDatabase('Starred')" title="Open Database View">
+                <span class="tab-name">Starred Queue</span>
+                <span class="tab-progress" v-if="bucketStats['Starred']">
+                  {{ bucketStats['Starred'].total }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-main">
+          <div class="qb-subsection">
+            <div class="main-header">
+              <div class="main-title">
+                Practice 
+                <input type="number" v-model="starredPracticeCount" min="1" max="50" class="practice-count-input"  /> 
+                Starred
+              </div>
+              <button class="refresh-btn" :class="{ 'glow': starredNeedsRefresh }" @click="refreshQueue">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                Refresh
+              </button>
+            </div>
+            <div class="main-header" style="justify-content: flex-start; flex-wrap: wrap; gap: 1rem;">
+              <div style="display: flex; gap: 0.5rem; align-items: center;">
+                <div class="segmented-control">
+                  <button class="seg-btn" :class="{ active: activeStarredTabs.includes('handwritten') }" @click="toggleStarredPlatform('HW')">HW</button>
+                  <button class="seg-btn" :class="{ active: activeStarredTabs.includes('180dc') }" @click="toggleStarredPlatform('180DC')">180DC</button>
+                </div>
+              </div>
+            </div>
+            
+            <div class="question-list">
+              <QuestionCard 
+                v-for="question in activeStarredQueue" 
+                :key="question.id" 
+                :question="question" 
+                :show-global-hints="showGsHints"
+                queue-name="starred"
+                @skip="skipQuestion"
+              />
+              <div v-if="activeStarredQueue.length === 0" class="empty-state">No starred questions pending review.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
     </div>
 
@@ -238,7 +247,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import QuestionCard from './components/QuestionCard.vue'
 import HeatMap from './components/HeatMap.vue'
 import DatabaseView from './components/DatabaseView.vue'
-import { getSRSState, getTodayStats, allocateQueue, undoReviewState, migrateMarkAllBtAsDone } from './services/srs'
+import { getSRSState, getTodayStats, allocateQueue, undoReviewState, migrateMarkAllBtAsDone, getReviewMode, setReviewMode } from './services/srs'
 import questionsData from './guesstimates_data.json'
 
 const fileInput = ref(null);
@@ -255,7 +264,7 @@ const saveProgress = () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `sql-srs-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `gs-srs-progress-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 };
@@ -318,21 +327,21 @@ const starredPracticeCount = ref(getStored('gs-srs-starredPracticeCount', 5))
 const activeStarredQueue = ref([])
 const appliedStarredFilters = ref({ count: 5 });
 
-const starredNeedsRefresh = computed(() => {
-  const a = appliedStarredFilters.value;
-  return String(a.count) !== String(starredPracticeCount.value);
-});
+
 
 const isQbSectionOpen = ref(getStored('gs-srs-isQbSectionOpen', true))
 
 const btHistory = ref([])
 const qbHistory = ref([])
 
-const btDiffs = ref(getStored('gs-srs-btDiffs', ['Easy', 'Medium', 'Hard']))
-const qbDiffs = ref(getStored('gs-srs-qbDiffs', ['Easy', 'Medium', 'Hard']))
 
 const currentView = ref('home')
 const activeDatabaseBucket = ref(null)
+
+const reviewMode = ref(getReviewMode())
+const onReviewModeChange = () => {
+  setReviewMode(reviewMode.value)
+}
 
 const openDatabase = (bucket) => {
   activeDatabaseBucket.value = bucket
@@ -349,20 +358,26 @@ const resetProgress = () => {
 }
 
 const btTabs = ['BT Starred', 'BT4', 'BT3', 'BT1']
-const gsTabs = ['Starred', 'handwritten', '180dc']
+const gsTabs = ['handwritten', '180dc']
 
-const savedBtTabs = localStorage.getItem('activeBtTabs')
-const activeBtTabs = ref(savedBtTabs ? JSON.parse(savedBtTabs) : ['BT4'])
+const savedStarredTabs = localStorage.getItem('gs_srs_activeStarredTabs')
+const activeStarredTabs = ref(savedStarredTabs ? JSON.parse(savedStarredTabs) : ['handwritten', '180dc'])
+if (!Array.isArray(activeStarredTabs.value) || activeStarredTabs.value.length === 0 || !activeStarredTabs.value.some(t => ['handwritten', '180dc'].includes(t))) {
+  activeStarredTabs.value = ['handwritten', '180dc'];
+}
 
-const savedQbTabs = localStorage.getItem('activeGsTabs')
+const savedQbTabs = localStorage.getItem('gs_srs_activeGsTabs')
 const activeGsTabs = ref(savedQbTabs ? JSON.parse(savedQbTabs) : ['handwritten', '180dc'])
+if (!Array.isArray(activeGsTabs.value) || activeGsTabs.value.length === 0 || !activeGsTabs.value.some(t => ['handwritten', '180dc'].includes(t))) {
+  activeGsTabs.value = ['handwritten', '180dc'];
+}
 
-watch(activeBtTabs, (newVal) => {
-  localStorage.setItem('activeBtTabs', JSON.stringify(newVal))
+watch(activeStarredTabs, (newVal) => {
+  localStorage.setItem('gs_srs_activeStarredTabs', JSON.stringify(newVal))
 })
 
 watch(activeGsTabs, (newVal) => {
-  localStorage.setItem('activeGsTabs', JSON.stringify(newVal))
+  localStorage.setItem('gs_srs_activeGsTabs', JSON.stringify(newVal))
 })
 
 
@@ -370,10 +385,8 @@ watch(activeGsTabs, (newVal) => {
 const bucketStats = ref({})
 
 const formatBucketName = (bucket) => {
-  if (bucket === 'handwritten') return 'SQL 50'
-  if (bucket === '180dc') return 'DataLemur'
-  if (bucket === 'hackerrank') return 'HackerRank'
-  if (bucket === 'stratascratch') return 'StrataScratch'
+  if (bucket === 'handwritten') return 'Handwritten'
+  if (bucket === '180dc') return '180DC'
   if (bucket === 'BT Starred') return 'Starred'
   return bucket
 }
@@ -390,7 +403,7 @@ const updateBucketStats = () => {
     } else if (tab === 'BT Starred') {
       pool = pool.filter(q => state[q.id]?.starred && q.tags?.includes('BT Assignment'))
     } else if (tab === 'Miscellaneous') {
-      pool = pool.filter(q => q.tags && !q.tags.includes('handwritten') && !q.tags.includes('180dc') && !q.tags.includes('hackerrank') && !q.tags.some(t => t.toLowerCase() === 'stratascratch') && q.tags.includes('Guesstimates'))
+      pool = pool.filter(q => q.tags && !q.tags.includes('handwritten') && !q.tags.includes('180dc') && q.tags.includes('Guesstimates'))
     } else {
       pool = pool.filter(q => q.tags && q.tags.some(t => t.toLowerCase() === tab.toLowerCase()))
     }
@@ -418,19 +431,19 @@ const arraysEqual = (a, b) => {
   return sortedA.every((val, index) => val === sortedB[index]);
 };
 
-const btNeedsRefresh = computed(() => {
-  const a = appliedBtFilters.value;
-  return String(a.count) !== String(btPracticeCount.value) ||
-         !arraysEqual(a.diffs, btDiffs.value) ||
-         !arraysEqual(a.tabs, activeBtTabs.value);
+const starredNeedsRefresh = computed(() => {
+  const a = appliedStarredFilters.value;
+  if (!a) return true;
+  return String(a.count) !== String(starredPracticeCount.value) ||
+         !arraysEqual(a.tabs || [], activeStarredTabs.value);
 });
 
 const gsNeedsRefresh = computed(() => {
   const a = appliedGsFilters.value;
+  if (!a) return true;
   return String(a.count) !== String(gsPracticeCount.value) ||
-         !arraysEqual(a.types, gsFilters.value) ||
-         !arraysEqual(a.diffs, qbDiffs.value) ||
-         !arraysEqual(a.tabs, activeGsTabs.value);
+         !arraysEqual(a.types || [], gsFilters.value) ||
+         !arraysEqual(a.tabs || [], activeGsTabs.value);
 });
 
 
@@ -647,10 +660,8 @@ const applyDifficultyFilter = (pool, diffsArray) => {
 
 
 const platformMap = {
-  'LC': 'handwritten',
-  'DL': '180dc',
-  'HR': 'hackerrank',
-  'SS': 'stratascratch'
+  'HW': 'handwritten',
+  '180DC': '180dc'
 };
 
 const toggleQbPlatform = (abbr) => {
@@ -665,15 +676,15 @@ const toggleQbPlatform = (abbr) => {
   
 }
 
-const toggleBtPlatform = (tab) => {
-  const index = activeBtTabs.value.indexOf(tab);
+const toggleStarredPlatform = (abbr) => {
+  const tab = platformMap[abbr];
+  const index = activeStarredTabs.value.indexOf(tab);
   if (index > -1) {
-    if (activeBtTabs.value.length > 1) activeBtTabs.value.splice(index, 1);
+    if (activeStarredTabs.value.length > 1) activeStarredTabs.value.splice(index, 1);
   } else {
-    activeBtTabs.value.push(tab);
+    activeStarredTabs.value.push(tab);
   }
-  localStorage.setItem('gs-srs-bt-tabs', JSON.stringify(activeBtTabs.value));
-  
+  localStorage.setItem('gs_srs_activeStarredTabs', JSON.stringify(activeStarredTabs.value));
 }
 
 const toggleDiff = (type, diffStr) => {
@@ -711,8 +722,8 @@ const toggleType = (type) => {
 
 const refreshQueue = () => {
   if (!activeQuestions.value.length) return;
-  appliedBtFilters.value = { count: btPracticeCount.value, diffs: [...btDiffs.value], tabs: [...activeBtTabs.value] };
-  appliedGsFilters.value = { count: gsPracticeCount.value, types: [...gsFilters.value], diffs: [...qbDiffs.value], tabs: [...activeGsTabs.value] };
+  appliedBtFilters.value = { count: btPracticeCount.value, tabs: [...activeStarredTabs.value] };
+  appliedGsFilters.value = { count: gsPracticeCount.value, types: [...gsFilters.value], tabs: [...activeGsTabs.value] };
   
   const state = getSRSState()
 
@@ -720,9 +731,15 @@ const refreshQueue = () => {
   const refreshDateStr = dRefresh.getFullYear() + '-' + String(dRefresh.getMonth() + 1).padStart(2, '0') + '-' + String(dRefresh.getDate()).padStart(2, '0');
 
   // 1. Refresh Starred Queue
-  appliedStarredFilters.value = { count: starredPracticeCount.value };
+  appliedStarredFilters.value = { count: starredPracticeCount.value, tabs: [...activeStarredTabs.value] };
   
   let starredPool = activeQuestions.value.filter(q => state[q.id]?.starred);
+  if (activeStarredTabs.value.length < 2) {
+    starredPool = starredPool.filter(q => {
+      if (!q.tags) return false;
+      return activeStarredTabs.value.some(tab => q.tags.includes(tab));
+    });
+  }
   // Sort starred by review_date or something, or just use allocateQueue natively
   // But wait, allocateQueue requires tabs. We can just take the first N.
   
@@ -758,7 +775,7 @@ const refreshQueue = () => {
       const isBt = q.tags && q.tags.includes('BT Assignment');
       return (!state[q.id] || state[q.id].review_count === 0) && !isBt;
     });
-    newPool = applyDifficultyFilter(newPool, qbDiffs.value);
+    
     const newQueue = allocateQueue(
       newPool,
       activeGsTabs.value,
@@ -773,7 +790,7 @@ const refreshQueue = () => {
     let revisedPool = qbPool.filter(q => {
       return state[q.id] && state[q.id].review_count > 0;
     });
-    revisedPool = applyDifficultyFilter(revisedPool, qbDiffs.value);
+    
     const reviseQueue = allocateQueue(
       revisedPool,
       activeGsTabs.value,
@@ -897,7 +914,7 @@ onMounted(async () => {
       const aQb = getStored('gs-srs-applied-qb', null);
       if (aQb !== null) appliedGsFilters.value = aQb;
       
-      if (!btQ || !qbQ) { 
+      if (!btQ || !qbQ || activeGsQueue.value.length === 0 || activeStarredQueue.value.length === 0) { 
         refreshQueue();
       }
     } else {
@@ -923,8 +940,6 @@ watch(showBtHints, (v) => localStorage.setItem('gs-srs-showBtHints', JSON.string
 watch(showGsHints, (v) => localStorage.setItem('gs-srs-showGsHints', JSON.stringify(v)));
 watch(isBtSectionOpen, (v) => localStorage.setItem('gs-srs-isBtSectionOpen', JSON.stringify(v)));
 watch(isQbSectionOpen, (v) => localStorage.setItem('gs-srs-isQbSectionOpen', JSON.stringify(v)));
-watch(btDiffs, (v) => localStorage.setItem('gs-srs-btDiffs', JSON.stringify(v)), {deep: true});
-watch(qbDiffs, (v) => localStorage.setItem('gs-srs-qbDiffs', JSON.stringify(v)), {deep: true});
 watch(btPracticeCount, (v) => localStorage.setItem('gs-srs-btPracticeCount', JSON.stringify(v)));
 watch(gsPracticeCount, (v) => localStorage.setItem('gs-srs-gsPracticeCount', JSON.stringify(v)));
 watch(gsFilters, (v) => localStorage.setItem('gs-srs-gsFilters', JSON.stringify(v)), {deep: true});

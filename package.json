@@ -1,5 +1,5 @@
 {
-  "name": "sql-srs-site",
+  "name": "Practice-Guesstimates",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "express": "^5.2.1",
+    "highlight.js": "^11.11.1",
     "puppeteer": "^25.1.0",
     "vue": "^3.5.34"
   },

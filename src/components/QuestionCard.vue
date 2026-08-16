@@ -2,14 +2,16 @@
   <div class="question-row" :class="{ 'is-expanded': showRadial || showNotes }">
     <div class="row-main">
       <div class="row-left">
-        <!-- Radial Menu for Rating -->
-        <div class="radial-container" :class="{ 'is-open': showRadial }" ref="radialContainerRef">
-          <input type="checkbox" class="expand-checkbox" v-model="showRadial" title="Rate Question" />
+        <!-- Menu for Rating -->
+        <div class="radial-container" :class="{ 'is-open': isReviewing && reviewMode === 'radial' }" ref="radialContainerRef">
+          <input type="checkbox" class="expand-checkbox" :checked="isReviewing" @change="toggleReviewMode" title="Rate Question" />
           
-          <button class="radial-btn radial-1" @click="rateQuestion('Looked Up')" title="Looked Up">1</button>
-          <button class="radial-btn radial-2" @click="rateQuestion('Hinted')" title="Hinted">2</button>
-          <button class="radial-btn radial-3" @click="rateQuestion('Solved')" title="Solved">3</button>
-          <button class="radial-btn radial-4" @click="rateQuestion('Trivial')" title="Trivial">4</button>
+          <template v-if="reviewMode === 'radial'">
+            <button class="radial-btn radial-1" @click="rateQuestion('Looked Up')" title="Looked Up">1</button>
+            <button class="radial-btn radial-2" @click="rateQuestion('Hinted')" title="Hinted">2</button>
+            <button class="radial-btn radial-3" @click="rateQuestion('Solved')" title="Solved">3</button>
+            <button class="radial-btn radial-4" @click="rateQuestion('Trivial')" title="Trivial">4</button>
+          </template>
         </div>
         
         <template v-if="question.type === 'link'">
@@ -29,7 +31,7 @@
         </button>
 
         <!-- Review Badges -->
-        <span class="review-badge" v-if="record.review_count > 0">
+        <span class="review-badge" :class="'level-' + Math.min(record.review_count, 5)" v-if="record.review_count > 0">
           {{ record.review_count }}
         </span>
         <span class="review-badge" v-else-if="isBTAssignment">
@@ -60,12 +62,19 @@
       </div>
     </div>
 
-    <div class="row-expanded" v-if="showNotes || showGlobalHints || showAnswer">
-      <div class="expanded-content" v-if="showNotes && question.hint">
+    <div class="row-expanded" v-if="showNotes || showGlobalHints || showAnswer || (isReviewing && reviewMode === 'inline')">
+      <!-- Inline Review Options -->
+      <div class="inline-review-options" v-if="isReviewing && reviewMode === 'inline'">
+        <button class="inline-btn btn-looked-up" @click="rateQuestion('Looked Up')">1: Looked Up</button>
+        <button class="inline-btn btn-hinted" @click="rateQuestion('Hinted')">2: Hinted</button>
+        <button class="inline-btn btn-solved" @click="rateQuestion('Solved')">3: Solved</button>
+        <button class="inline-btn btn-trivial" @click="rateQuestion('Trivial')">4: Trivial</button>
+      </div>
+      <div class="expanded-content" v-if="(showNotes || (isReviewing && reviewMode === 'inline')) && question.hint">
         <p class="hint-text"><strong>Author Hint:</strong> {{ question.hint }}</p>
       </div>
-      <div class="expanded-content user-input-container" v-if="showNotes || showGlobalHints || showAnswer">
-        <div class="user-input-col hint-col" v-show="showNotes || showGlobalHints">
+      <div class="expanded-content user-input-container" v-if="showNotes || showGlobalHints || showAnswer || (isReviewing && reviewMode === 'inline')">
+        <div class="user-input-col hint-col" v-show="showNotes || showGlobalHints || (isReviewing && reviewMode === 'inline')">
           <textarea 
             ref="hintTextarea"
             class="user-hint-input" 
@@ -75,15 +84,14 @@
             placeholder="Write your techniques and hints here..."
           ></textarea>
         </div>
-        <div class="user-input-col answer-col" v-show="showAnswer">
-          <textarea 
+        <div class="user-input-col answer-col" v-show="showAnswer || (isReviewing && reviewMode === 'inline')">
+          <MarkdownInput 
             ref="answerTextarea"
-            class="user-answer-input" 
+            textareaClass="user-answer-input" 
             v-model="userAnswer" 
-            @input="resizeAnswerTextarea"
             @blur="saveUserAnswer" 
             placeholder="Answer and other notes..."
-          ></textarea>
+          />
         </div>
       </div>
     </div>
@@ -92,7 +100,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
-import { submitReview, getSRSState, toggleStar, updateUserHint, updateUserAnswer } from '../services/srs'
+import { submitReview, getSRSState, toggleStar, updateUserHint, updateUserAnswer, getReviewMode } from '../services/srs'
+import MarkdownInput from './MarkdownInput.vue'
 
 const props = defineProps({
   question: {
@@ -111,7 +120,8 @@ const props = defineProps({
 
 const emit = defineEmits(['skip'])
 
-const showRadial = ref(false)
+const isReviewing = ref(false)
+const reviewMode = ref(getReviewMode())
 const showNotes = ref(false)
 const showAnswer = ref(false)
 const radialContainerRef = ref(null)
@@ -129,9 +139,8 @@ const resizeHintTextarea = () => {
 }
 
 const resizeAnswerTextarea = () => {
-  if (answerTextarea.value) {
-    answerTextarea.value.style.height = 'auto'
-    answerTextarea.value.style.height = answerTextarea.value.scrollHeight + 'px'
+  if (answerTextarea.value && answerTextarea.value.resize) {
+    answerTextarea.value.resize()
   }
 }
 
@@ -157,9 +166,22 @@ watch(showAnswer, async (newVal) => {
 })
 
 const handleClickOutside = (e) => {
-  if (showRadial.value && radialContainerRef.value && !radialContainerRef.value.contains(e.target)) {
-    showRadial.value = false
+  if (reviewMode.value === 'inline') return;
+  if (isReviewing.value && radialContainerRef.value && !radialContainerRef.value.contains(e.target)) {
+    isReviewing.value = false
   }
+}
+
+const toggleReviewMode = (e) => {
+  isReviewing.value = e.target.checked
+  if (reviewMode.value === 'inline') {
+    showNotes.value = isReviewing.value
+    showAnswer.value = isReviewing.value
+  }
+}
+
+const updateReviewMode = () => {
+  reviewMode.value = getReviewMode()
 }
 
 const updateLocalRecord = () => {
@@ -186,6 +208,7 @@ const saveUserAnswer = () => {
 onMounted(() => {
   updateLocalRecord()
   window.addEventListener('srs-updated', updateLocalRecord)
+  window.addEventListener('settings-updated', updateReviewMode)
   document.addEventListener('click', handleClickOutside)
   if (props.showGlobalHints) {
     nextTick(resizeHintTextarea)
@@ -194,6 +217,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('srs-updated', updateLocalRecord)
+  window.removeEventListener('settings-updated', updateReviewMode)
   document.removeEventListener('click', handleClickOutside)
 })
 
@@ -203,7 +227,7 @@ const toggleStarAction = () => {
 
 const rateQuestion = (rating) => {
   submitReview(props.question.id, rating, props.queueName)
-  showRadial.value = false // Close radial menu automatically
+  isReviewing.value = false // Close radial menu automatically
 }
 
 const isBTAssignment = computed(() => {
@@ -212,13 +236,9 @@ const isBTAssignment = computed(() => {
 
 const formatTag = (tag) => {
   const map = {
-    'leetcode-sql-50': 'LeetCode',
-    'data-lemur': 'DataLemur',
-    'hackerrank': 'Hackerrank',
-    'stratascratch': 'StrataScratch',
     'Miscellaneous': 'Misc',
     'handwritten': 'Handwritten',
-    '180dc': '180dc',
+    '180dc': '180DC',
     'BT1': 'BT1',
     'BT3': 'BT3',
     'BT4': 'BT4'
@@ -233,8 +253,7 @@ const btTag = computed(() => {
 
 const platformTag = computed(() => {
   const platforms = [
-    'leetcode-sql-50', 'data-lemur', 'hackerrank', 'stratascratch', 'Miscellaneous',
-    'LeetCode', 'DataLemur', 'Hackerrank', 'StrataScratch', 'handwritten', '180dc'
+    'Miscellaneous', 'handwritten', '180dc'
   ]
   if (!props.question.tags) return null
   const p = props.question.tags.find(t => platforms.includes(t))

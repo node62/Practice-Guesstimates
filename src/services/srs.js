@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'srs_state';
+const STORAGE_KEY = 'gs_srs_state';
 
 // Load the entire SRS state dictionary
 export function getSRSState() {
@@ -62,8 +62,11 @@ export function updateUserAnswer(questionId, answerText) {
 }
 
 // Update the review record based on the user's rating
-export function submitReview(questionId, rating) {
+export function submitReview(questionId, rating, queueName) {
   const state = getSRSState();
+  const oldRecord = state[questionId] ? { ...state[questionId] } : getDefaultRecord();
+  const isNew = !state[questionId] || state[questionId].review_count === 0;
+
   const record = state[questionId] || getDefaultRecord();
   
   const now = Date.now();
@@ -95,10 +98,12 @@ export function submitReview(questionId, rating) {
   saveSRSState(state);
   
   // Track daily stats
-  trackDailyStat(rating, record.review_count === 1);
+  syncTodayStats();
   
   // Notify UI
-  window.dispatchEvent(new CustomEvent('srs-reviewed', { detail: { questionId } }));
+  window.dispatchEvent(new CustomEvent('srs-reviewed', { 
+    detail: { questionId, oldRecord, rating, isNew, queueName } 
+  }));
   window.dispatchEvent(new Event('srs-updated'));
 }
 
@@ -140,15 +145,7 @@ export function submitBulkReview(questionIds, rating) {
   }
   saveSRSState(state);
 
-  const stats = getDailyStats();
-  const todayDate = new Date().toISOString().split('T')[0];
-  if (!stats[todayDate]) {
-    stats[todayDate] = { total: 0, new: 0, revised: 0 };
-  }
-  stats[todayDate].total += questionIds.length;
-  stats[todayDate].new += firstTimeCount;
-  stats[todayDate].revised += subsequentCount;
-  saveDailyStats(stats);
+  syncTodayStats();
 
   window.dispatchEvent(new Event('srs-updated'));
 }
@@ -167,6 +164,7 @@ export function resetBulkProgress(questionIds) {
     }
   }
   saveSRSState(state);
+  syncTodayStats();
   window.dispatchEvent(new Event('srs-updated'));
 }
 
@@ -237,7 +235,7 @@ export function getTopQuestions(questionsPool, count) {
 }
 
 // --- Daily Stats & Heatmap tracking ---
-const STATS_KEY = 'srs_daily_stats';
+const STATS_KEY = 'gs_srs_daily_stats';
 
 function getDailyStats() {
   const data = localStorage.getItem(STATS_KEY);
@@ -253,56 +251,78 @@ function getTodayKey() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-function trackDailyStat(rating, isNew) {
+export function syncTodayStats() {
+  const state = getSRSState();
   const stats = getDailyStats();
-  const today = getTodayKey();
+  const todayKey = getTodayKey();
   
-  if (!stats[today]) {
-    stats[today] = { total: 0, new: 0, revised: 0 };
+  let total = 0;
+  let isNewCount = 0;
+  let revisedCount = 0;
+
+  for (const [id, record] of Object.entries(state)) {
+    if (record.last_review_date) {
+      const d = new Date(record.last_review_date);
+      const recordKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      if (recordKey === todayKey) {
+        total++;
+        if (record.review_count === 1) {
+          isNewCount++;
+        } else {
+          revisedCount++;
+        }
+      }
+    }
+  }
+
+  if (!stats[todayKey]) {
+    stats[todayKey] = { total: 0, new: 0, revised: 0 };
   }
   
-  stats[today].total += 1;
-  if (isNew) {
-    stats[today].new += 1;
-  } else {
-    stats[today].revised += 1;
-  }
+  stats[todayKey].total = total;
+  stats[todayKey].new = isNewCount;
+  stats[todayKey].revised = revisedCount;
   
   saveDailyStats(stats);
 }
 
 export function getTodayStats(questionsList = []) {
   const state = getSRSState();
-  const today = new Date().toISOString().split('T')[0];
+  const todayKey = getTodayKey();
   
-  let btRevised = 0;
-  let qbRevised = 0;
-  let qbNew = 0;
+  let hwNew = 0;
+  let dcNew = 0;
+  let revised = 0;
 
   for (const [id, record] of Object.entries(state)) {
-    if (record.last_review_date && new Date(record.last_review_date).toISOString().startsWith(today)) {
-      const q = questionsList.find(q => q.id === id);
-      if (!q) continue;
-
-      const isBt = q.tags && q.tags.includes('BT Assignment');
+    if (record.last_review_date) {
+      const d = new Date(record.last_review_date);
+      const recordKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       
-      if (isBt) {
-        btRevised++;
-      } else {
+      if (recordKey === todayKey) {
+        const q = questionsList.find(q => q.id === id);
+        if (!q) continue;
+
         if (record.review_count === 1) {
-          qbNew++;
+          if (q.tags && q.tags.includes('handwritten')) {
+            hwNew++;
+          } else if (q.tags && q.tags.includes('180dc')) {
+            dcNew++;
+          } else {
+            hwNew++; // fallback
+          }
         } else {
-          qbRevised++;
+          revised++;
         }
       }
     }
   }
 
   return {
-    total: btRevised + qbRevised + qbNew,
-    btRevised,
-    qbRevised,
-    qbNew
+    total: hwNew + dcNew + revised,
+    hwNew,
+    dcNew,
+    revised
   };
 }
 
@@ -339,17 +359,9 @@ export function undoReviewState(questionId, oldRecord, rating, isNew) {
   }
   saveSRSState(state);
 
-  const stats = getDailyStats();
-  const today = new Date().toISOString().split('T')[0];
-  if (stats[today]) {
-    stats[today].total = Math.max(0, stats[today].total - 1);
-    if (isNew) {
-      stats[today].new = Math.max(0, stats[today].new - 1);
-    } else {
-      stats[today].revised = Math.max(0, stats[today].revised - 1);
-    }
-    saveDailyStats(stats);
-  }
+  syncTodayStats();
+  
+  window.dispatchEvent(new Event('srs-updated'));
 }
 
 export function allocateQueue(poolQuestions, selectedBuckets, totalQuota, sortOrder, ceilBuckets) {
@@ -364,7 +376,7 @@ export function allocateQueue(poolQuestions, selectedBuckets, totalQuota, sortOr
         let belongs = false;
         if (b === 'Starred') belongs = state[q.id]?.starred && (!q.tags?.includes('BT Assignment'));
         else if (b === 'BT Starred') belongs = state[q.id]?.starred && q.tags?.includes('BT Assignment');
-        else if (b === 'Miscellaneous') belongs = q.tags && !q.tags.includes('leetcode-sql-50') && !q.tags.includes('data-lemur') && !q.tags.includes('hackerrank') && !q.tags.some(t => t.toLowerCase() === 'stratascratch') && q.tags.includes('Question Bank');
+        else if (b === 'Miscellaneous') belongs = q.tags && !q.tags.includes('handwritten') && !q.tags.includes('180dc') && q.tags.includes('Guesstimates');
         else belongs = q.tags && q.tags.some(t => t.toLowerCase() === b.toLowerCase());
 
         if (belongs) {
@@ -408,4 +420,13 @@ export function allocateQueue(poolQuestions, selectedBuckets, totalQuota, sortOr
     else normalQuestions.push(q);
   }
   return [...ceilQuestions, ...normalQuestions];
+}
+
+export function getReviewMode() {
+  return localStorage.getItem('sql-srs-review-mode') || 'radial';
+}
+
+export function setReviewMode(mode) {
+  localStorage.setItem('sql-srs-review-mode', mode);
+  window.dispatchEvent(new Event('settings-updated'));
 }
